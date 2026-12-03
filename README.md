@@ -10,7 +10,7 @@
 
 <img src="images/iceberg-expedition.png" alt="Обложка IceBerg Expedition" width="650">
 
-Собственный продукт с каталогом учебных маршрутов, личным кабинетом и игровой экономикой. [Открыть интерактивный кейс](https://heuboy13-ai.github.io/heuboy13-ai/demos/iceberg-expedition/).
+Соло-продукт, созданный с помощью AI: от MVP до платформы с первыми пользователями, оплатой и поддержкой русского и английского языков. Каталог учебных маршрутов, личный кабинет и игровая экономика. [Открыть интерактивный кейс](https://heuboy13-ai.github.io/heuboy13-ai/demos/iceberg-expedition/).
 
 ### IceNews Next — инструменты AI-редакции
 
