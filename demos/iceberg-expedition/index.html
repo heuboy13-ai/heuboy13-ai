@@ -323,6 +323,8 @@
       background: linear-gradient(138deg, #1a3e39af, #092b2b55);
     }
     .feature { padding: .85rem clamp(.8rem, 1.55vw, 1.5rem); }
+    .delivery { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; }
+    .delivery .feature { min-width: 0; }
     .feature .icon, .flow-item .icon {
       display: block;
       color: var(--gold);
@@ -561,6 +563,22 @@
           <svg class="icon solid" aria-hidden="true"><use href="#i-telegram"/></svg>
           <h3>В среде Telegram</h3>
           <p>Работает как мини-приложение</p>
+        </div>
+      </section>
+
+      <section class="panel delivery" aria-labelledby="delivery-title">
+        <div>
+          <p class="eyebrow">Запуск продукта</p>
+          <h2 id="delivery-title">От разработки до запуска</h2>
+          <p class="section-copy">В проекте учтены платёжные сценарии и организационные вопросы работы с данными.</p>
+        </div>
+        <div class="feature">
+          <h3>Оплата через Robokassa</h3>
+          <p>Реализована интеграция для оплаты картой и через СБП на сайте, включая обработку уведомлений платёжного сервиса. В этом кейсе оплата не проводится.</p>
+        </div>
+        <div class="feature">
+          <h3>Уведомление в Роскомнадзор</h3>
+          <p>Для проекта подано уведомление об обработке персональных данных — часть подготовки сервиса к работе с пользователями.</p>
         </div>
       </section>
 
