@@ -1,0 +1,686 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#041e20">
+  <meta name="description" content="IceBerg Expedition — каталог учебных экспедиций в Telegram. Интерактивный кейс с фрагментом задания.">
+  <title>IceBerg Expedition — интерактивный кейс</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --body: #041a1c;
+      --line: #205050;
+      --text: #f7f9f7;
+      --muted: #d3e2df;
+      --cream: #fff0d2;
+      --gold: #ffd27b;
+      --gold-line: #b7a16b;
+      --gold-fill: linear-gradient(180deg, #ffedc2, #edbc62);
+      --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+      --serif: Georgia, "Times New Roman", serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--text);
+      background: var(--body);
+      font: 400 1rem/1.45 var(--sans);
+    }
+    h1, h2, h3, p, figure { margin: 0; }
+    a { color: inherit; }
+    button { font: inherit; cursor: pointer; }
+    button:disabled { cursor: default; }
+    [hidden] { display: none !important; }
+    :focus-visible { outline: 2px solid #ffe4a8; outline-offset: 4px; }
+    [id] { scroll-margin-block-start: 1.25rem; }
+
+    .wrap { width: min(95%, 75rem); margin-inline: auto; }
+    .icon {
+      width: 1.25em;
+      height: 1.25em;
+      flex: none;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .solid { fill: currentColor; stroke: none; }
+    .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .skip {
+      position: fixed;
+      z-index: 4;
+      inset: .5rem auto auto .5rem;
+      transform: translateY(-180%);
+    }
+    .skip:focus { transform: none; }
+    .button {
+      display: inline-flex;
+      min-height: 2.8rem;
+      align-items: center;
+      justify-content: center;
+      gap: .45rem;
+      padding: .55rem 1.35rem;
+      border: 1px solid var(--gold-line);
+      border-radius: 100vw;
+      background: transparent;
+      color: var(--text);
+      font-weight: 650;
+      text-decoration: none;
+      transition: background-color .18s ease, box-shadow .18s ease;
+    }
+    .button:hover { background-color: #23504e; }
+    .button--gold {
+      color: #0c2020;
+      border-color: #ffe8ad;
+      background: var(--gold-fill);
+      box-shadow: inset 0 1px #fff3d4;
+    }
+    .button--gold:hover { box-shadow: 0 0 1.1rem #ffce7b42, inset 0 1px #fff3d4; }
+
+    .site-header { background: #051e20; border-bottom: 1px solid #245053; }
+    .site-header .wrap {
+      width: min(89%, 71rem);
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 1rem;
+      min-height: 3.25rem;
+    }
+    .wordmark {
+      font-size: clamp(1.05rem, 2.2vw, 1.5rem);
+      font-weight: 800;
+      letter-spacing: -.045em;
+      text-decoration: none;
+    }
+    .wordmark span { color: var(--gold); }
+    .site-nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      column-gap: clamp(.85rem, 3.5vw, 2.5rem);
+    }
+    .site-nav a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.75rem;
+      font-size: .82rem;
+      text-decoration: none;
+    }
+    .site-nav a:hover { color: var(--gold); text-decoration: underline; }
+    .site-header .button { min-height: 2.75rem; padding: .4rem .95rem; font-size: .8rem; }
+
+    .hero {
+      position: relative;
+      isolation: isolate;
+      overflow: clip;
+      background: radial-gradient(ellipse at 63% 55%, #073638 0, #05292b 44%, #031e20 86%);
+    }
+    .contours {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      color: #17737b;
+      opacity: .58;
+      pointer-events: none;
+    }
+    .hero .wrap {
+      width: min(89%, 71rem);
+      display: grid;
+      grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+      align-items: center;
+      position: relative;
+      padding-block: 1.5rem 1.75rem;
+    }
+    .hero-copy { position: relative; z-index: 1; padding-block: 1.25rem; }
+    .eyebrow {
+      color: var(--gold);
+      font-size: .76rem;
+      font-weight: 700;
+      letter-spacing: .095em;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 1rem 0 .7rem;
+      font-size: clamp(2.45rem, 6.55vw, 5.3rem);
+      font-weight: 850;
+      letter-spacing: -.053em;
+      line-height: .96;
+      text-shadow: 0 .07em .17em #001414a0;
+    }
+    h1 span { display: block; color: #ffe2a5; }
+    .hero-subtitle { font-size: clamp(1.12rem, 2.45vw, 1.65rem); line-height: 1.25; }
+    .hero-description { max-width: 23rem; margin-block: 1.2rem 1.55rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: .65rem 1rem; }
+    .hero .actions .button { min-width: 8rem; }
+
+    .phones { position: relative; aspect-ratio: 1.02; margin-inline-start: .5rem; }
+    .phone {
+      position: absolute;
+      border-radius: 15% / 8.5%;
+      overflow: hidden;
+      box-shadow: .2rem .55rem 1.5rem #0009;
+    }
+    .phone--front {
+      top: 0;
+      right: 3%;
+      width: 56%;
+      aspect-ratio: 475 / 831;
+      transform: rotate(5deg);
+    }
+    .phone--front img {
+      position: absolute;
+      top: -13.1%;
+      left: -178.5%;
+      width: 304.85%;
+      height: auto;
+      max-width: none;
+    }
+    .phone--back {
+      top: 15%;
+      left: 8%;
+      width: 45%;
+      aspect-ratio: 475 / 831;
+      border: clamp(2px, .34vw, 4px) solid #e4ba79;
+      background: radial-gradient(ellipse at top, #15322e, #061716 75%);
+      box-shadow: inset 0 0 0 .3em #020d0d, .2rem .55rem 1.5rem #0009;
+      padding: 5.5% 3.4%;
+      color: var(--cream);
+      font-size: clamp(.36rem, 1vw, .65rem);
+      transform: rotate(-7deg);
+    }
+    .phone--back strong { display: block; margin-block: .62em; font: bold 1.85em/1.12 var(--serif); }
+    .phone--back p { margin-block: .28em; }
+    .phone--back .sample-option {
+      display: flex;
+      align-items: center;
+      gap: .65em;
+      margin-block: .5em;
+      padding: .6em;
+      border: 1px solid #5b5841;
+      border-radius: .85em;
+      background: #2a433b5c;
+    }
+    .sample-version { color: var(--gold); font-weight: 750; letter-spacing: .12em; }
+    .phone-toolbar { display: flex; align-items: center; gap: .65em; margin-bottom: 1.3em; }
+    .phone-toolbar .circle { width: 2.8em; min-height: 0; height: 2.8em; }
+    .rays { position: absolute; left: 0; top: 12%; width: 11%; height: auto; color: var(--gold); }
+
+    .sections { display: grid; gap: 1.25rem; margin-bottom: 2rem; }
+    .panel {
+      padding: clamp(1.1rem, 2.5vw, 1.75rem) clamp(1.1rem, 3.15vw, 2rem);
+      border: 1px solid var(--line);
+      border-radius: 1.25rem;
+      background: radial-gradient(ellipse at 15% 0%, #103532, transparent 56%), linear-gradient(115deg, #082727, #042021 75%);
+    }
+    h2 {
+      margin: .2rem 0 .55rem;
+      color: var(--cream);
+      font: bold clamp(1.65rem, 3.2vw, 2.45rem)/1.07 var(--serif);
+      letter-spacing: -.02em;
+      text-wrap: balance;
+    }
+    h3 { font-size: 1rem; line-height: 1.2; }
+    .section-copy { font-size: .93rem; }
+    .demo-section {
+      display: grid;
+      align-items: center;
+      gap: 1.3rem;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+      padding-block: 1rem 1.25rem;
+      padding-inline-end: 1rem;
+    }
+    .demo-arrow { display: block; width: 4.5rem; margin: -.1rem 0 0 auto; color: var(--gold); }
+    .exercise {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      align-items: start;
+      gap: 1rem 1.25rem;
+      padding: clamp(.85rem, 2vw, 1.35rem);
+      border: 1px solid #858267;
+      border-inline-end-color: #485c52;
+      border-radius: 1.25rem;
+      color: var(--cream);
+      background: radial-gradient(ellipse at 33% 0%, #152e29, #091f1e 74%);
+    }
+    .exercise-toolbar { display: flex; align-items: center; gap: .65rem; margin-bottom: .65rem; }
+    .circle {
+      display: grid;
+      place-items: center;
+      flex: none;
+      height: 2.75rem;
+      width: 2.75rem;
+      padding: 0;
+      border: 1px solid #556054;
+      border-radius: 50%;
+      color: var(--cream);
+      background: #1b3532;
+    }
+    .circle:hover:not(:disabled) { border-color: var(--gold); }
+    .circle:disabled { opacity: .48; }
+    .progress { flex: 1; display: flex; gap: .3rem; }
+    .progress span { flex: 1; height: .23rem; border-radius: 1em; background: #525841; }
+    .progress .filled { background: var(--gold); }
+    .exercise .eyebrow { font-size: .58rem; }
+    .clue {
+      margin: .2rem 0 .55rem;
+      padding-inline-start: .65rem;
+      border-inline-start: 1px solid var(--gold-line);
+      color: var(--cream);
+      font-size: .85rem;
+    }
+    .question { font: bold clamp(1.4rem, 2.4vw, 1.85rem)/1.07 var(--serif); }
+    .answers { display: grid; gap: .4rem; }
+    .answer {
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      width: 100%;
+      min-height: 2.75rem;
+      padding: .4rem .7rem;
+      border: 1px solid #5b6250;
+      border-radius: .85rem;
+      background: #203d365e;
+      color: var(--cream);
+      font-size: .79rem;
+      text-align: start;
+      transition: border-color .18s ease, background-color .18s ease;
+    }
+    .answer:hover, .answer[aria-pressed="true"] { border-color: var(--gold); background: #44473766; }
+    .answer[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--gold); }
+    .letter {
+      display: grid;
+      place-items: center;
+      flex: none;
+      width: 2em;
+      height: 2em;
+      border-radius: 50%;
+      background: #5b5235;
+      color: #ffe5ad;
+      font-weight: 750;
+    }
+    .exercise-action { justify-self: start; font-size: .85rem; margin-top: .2rem; }
+    .result-content { display: grid; justify-items: start; gap: .6rem; padding-top: .15rem; }
+    .result-content h4 { margin: 0; color: var(--gold); font-size: 1rem; }
+    .result-content p, .demo-closed p { font-size: .85rem; }
+    .demo-closed { grid-column: 1 / -1; display: grid; justify-items: start; gap: .55rem; }
+
+    .about-section {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) repeat(3, minmax(0, .8fr));
+      gap: 1rem;
+      align-items: stretch;
+      padding-block: 1.25rem;
+      padding-inline-end: 1rem;
+    }
+    .feature, .flow-item, .tech-item {
+      border: 1px solid #516555;
+      border-radius: 1rem;
+      background: linear-gradient(138deg, #1a3e39af, #092b2b55);
+    }
+    .feature { padding: .85rem clamp(.8rem, 1.55vw, 1.5rem); }
+    .feature .icon, .flow-item .icon {
+      display: block;
+      color: var(--gold);
+      width: 1.85rem;
+      height: 1.85rem;
+      margin-bottom: .5rem;
+    }
+    .feature p, .flow-item p { margin-top: .3rem; color: var(--muted); font-size: .8rem; }
+
+    .details {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+      gap: clamp(1rem, 2.8vw, 1.9rem);
+      padding-block: 1.15rem 1.45rem;
+      padding-inline-end: 1.25rem;
+    }
+    .details h2 { font-size: clamp(1.55rem, 2.75vw, 2.2rem); }
+    .flow, .tech-list { margin: 1rem 0 0; padding: 0; list-style: none; }
+    .flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.4rem; }
+    .flow-item { position: relative; padding: .7rem .35rem; text-align: center; }
+    .flow-item .icon { margin-inline: auto; }
+    .flow-item h3 { font-size: .86rem; }
+    .flow-item p { font-size: .72rem; }
+    .flow-item:not(:last-child)::after {
+      content: "→";
+      position: absolute;
+      inset: 50% auto auto 100%;
+      width: 1.4rem;
+      transform: translateY(-50%);
+      color: var(--gold);
+      font-size: 1.2rem;
+      line-height: 1;
+    }
+    .technology { border-inline-start: 1px solid var(--gold-line); padding-inline-start: clamp(1rem, 2.85vw, 1.85rem); }
+    .tech-list { display: flex; flex-wrap: wrap; gap: .65rem; }
+    .tech-item {
+      display: inline-flex;
+      align-items: center;
+      gap: .45rem;
+      min-height: 2.85rem;
+      padding: .4rem .7rem;
+      font-size: .76rem;
+      font-weight: 600;
+    }
+    .tech-item .icon { color: var(--gold); font-size: 1.25rem; }
+    .badge {
+      display: grid;
+      place-items: center;
+      width: 1.55em;
+      height: 1.55em;
+      border-radius: .22em;
+      color: #142220;
+      background: #ffcd52;
+      font-size: .88rem;
+      font-weight: 850;
+    }
+    .badge--html { color: #201525; background: #ff9a65; }
+    .badge--css { color: #101935; background: #83baff; }
+
+    .contact { position: relative; isolation: isolate; overflow: clip; padding: 1.65rem clamp(1.1rem, 5.7vw, 3.8rem); }
+    .contact-inner { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 1.1rem 2rem; }
+    .contact p { max-width: 26rem; }
+    .contact .button { min-width: 13.4rem; min-height: 3.5rem; font-size: 1.2rem; }
+    .contact .contours { opacity: .48; }
+
+    @media (max-width: 850px) {
+      .about-section { grid-template-columns: repeat(3, minmax(0, 1fr)); padding-inline-end: clamp(1.1rem, 3.15vw, 2rem); }
+      .about-section > :first-child { grid-column: 1 / -1; }
+      .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem 1.4rem; }
+      .flow-item:nth-child(2)::after { content: none; }
+    }
+    @media (max-width: 720px) {
+      .site-header .wrap { width: calc(100% - 1.75rem); grid-template-columns: 1fr auto; gap: .1rem .75rem; padding-top: .32rem; }
+      .site-nav { grid-row: 2; grid-column: 1 / -1; justify-content: space-between; gap: .3rem; }
+      .site-header .button { justify-self: end; }
+      .hero .wrap { width: calc(100% - 2.5rem); grid-template-columns: 1fr; padding-block: 1.75rem .9rem; }
+      .hero-copy { padding: 0; }
+      h1 { font-size: clamp(2.3rem, 9.9vw, 4rem); }
+      .hero-description { margin-block: .9rem 1.1rem; }
+      .phones { width: min(100%, 28rem); margin: 1.5rem auto 0; }
+      .phone--back { font-size: clamp(.4rem, 1.6vw, .65rem); }
+      .demo-section { grid-template-columns: 1fr; gap: .85rem; padding-inline-end: clamp(1.1rem, 3.15vw, 2rem); }
+      .demo-arrow { display: none; }
+      .details { grid-template-columns: 1fr; }
+      .technology { border-inline-start: 0; border-top: 1px solid var(--gold-line); padding: 1rem 0 0; }
+      .contact-inner { align-items: flex-start; flex-direction: column; }
+    }
+    @media (max-width: 490px) {
+      .exercise { grid-template-columns: 1fr; gap: .85rem; }
+      .feature { padding: .75rem; }
+      .about-section { grid-template-columns: 1fr; gap: .6rem; }
+    }
+    @media (max-width: 350px) {
+      .site-header .button { padding-inline: .62rem; }
+      .site-nav a { font-size: .73rem; }
+      .hero .actions { gap: .55rem; }
+      .hero .actions .button { min-width: 0; padding-inline: .95rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .button, .answer { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-telegram" viewBox="0 0 24 24"><path d="M22.4 3.3 2 11.2c-.7.3-.7.9-.1 1.1l5.2 1.6 2 6.3c.1.4.4.5.7.2l2.9-2.8 5.3 3.8c.5.3.9.2 1-.4l3.9-16.7c.2-.7-.1-1.2-.5-1ZM8.1 13.5l10.9-6.8-8.8 8.4-.7 3.3-1.4-4.9Z"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m6 3 14 9-14 9Z"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v15m-5-5 5 5 5-5"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H5m5-5-5 5 5 5"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13.5 2 4 14h6.3L9 22l11-12.5h-6.6L15 2Z"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7l10-5ZM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 3.1 6.2 6.9 1-5 4.8 1.2 6.8-6.2-3.2-6.2 3.2L7 14 2 9.2l6.9-1L12 2Z"/></symbol>
+    <symbol id="i-contours" viewBox="0 0 1000 550">
+      <g fill="none" stroke="currentColor" stroke-width=".8">
+        <path id="contour" d="M-30 322c55 32 64 79 53 123-8 33 32 48 69 37 63-20 66 12 102 30 55 27 81-3 100-39 24-45 54-41 86-35 45 8 61-1 67-35 8-46 38-57 71-55 67 5 78 39 114 28 54-17 58-62 61-98 5-49 57-23 96-36 46-16 33-52 60-72 35-26 77-11 110-37 33-25 46-59 46-94"/>
+        <use href="#contour" transform="translate(-13 14)"/><use href="#contour" transform="translate(-27 28)"/><use href="#contour" transform="translate(-40 42)"/>
+        <use href="#contour" transform="translate(-112 -388) scale(.8)"/><use href="#contour" transform="translate(-100 -374) scale(.8)"/><use href="#contour" transform="translate(-88 -360) scale(.8)"/><use href="#contour" transform="translate(-76 -346) scale(.8)"/>
+        <use href="#contour" transform="translate(618 67) scale(.62)"/><use href="#contour" transform="translate(632 80) scale(.62)"/>
+      </g>
+    </symbol>
+  </svg>
+
+  <a class="skip button button--gold" href="#main">К содержанию</a>
+  <header class="site-header" id="top">
+    <div class="wrap">
+      <a class="wordmark" href="#top">IceBerg <span>Expedition</span></a>
+      <nav class="site-nav" aria-label="Разделы кейса">
+        <a href="#about">О проекте</a>
+        <a href="#demo">Демо</a>
+        <a href="#structure">Структура</a>
+        <a href="#technology">Технологии</a>
+      </nav>
+      <a class="button button--gold" href="https://t.me/i4qall" aria-label="Связаться в Telegram с @i4qall">
+        Связаться <svg class="icon solid" aria-hidden="true"><use href="#i-telegram"/></svg>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="hero" aria-labelledby="hero-title">
+      <svg class="contours" viewBox="0 0 1000 550" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#i-contours"/></svg>
+      <div class="wrap">
+        <div class="hero-copy">
+          <p class="eyebrow">Кейс · продуктовый дизайн и разработка</p>
+          <h1 id="hero-title">IceBerg <span>Expedition</span></h1>
+          <p class="hero-subtitle">Каталог экспедиций в Telegram</p>
+          <p class="hero-description">Интерактивный каталог с тематическими экспедициями, заданиями и геймификацией в формате Telegram-приложения.</p>
+          <div class="actions">
+            <a class="button button--gold" href="#demo"><svg class="icon solid" aria-hidden="true"><use href="#i-play"/></svg> Демо</a>
+            <a class="button" href="#about">О проекте <svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></a>
+          </div>
+        </div>
+        <figure class="phones">
+          <svg class="rays icon" viewBox="0 0 48 42" aria-hidden="true"><path d="m17 36-12-3m18-6L12 17M32 20l-5-12" stroke-width="3.5"/></svg>
+          <div class="phone phone--back" aria-hidden="true">
+            <div class="phone-toolbar">
+              <span class="circle"><svg class="icon"><use href="#i-back"/></svg></span>
+              <span class="progress"><span class="filled"></span><span class="filled"></span><span></span><span></span></span>
+              <span class="circle"><svg class="icon"><use href="#i-close"/></svg></span>
+            </div>
+            <p class="sample-version">ВЕРСИЯ</p>
+            <p>Посмотри на материалы архивиста.</p>
+            <strong>Что действительно позволяет узнать кадр?</strong>
+            <p class="sample-option"><span class="letter">А</span> Только горящий фонарь</p>
+            <p class="sample-option"><span class="letter">Б</span> Направление движения Веры</p>
+            <p class="sample-option"><span class="letter">В</span> Причину ухода</p>
+          </div>
+          <div class="phone phone--front">
+            <img src="../../images/iceberg-expedition.png" width="1448" height="1086" alt="Каталог IceBerg Expedition на экране телефона с карточками учебных маршрутов">
+          </div>
+        </figure>
+      </div>
+    </section>
+
+    <div class="wrap sections">
+      <section class="panel demo-section" id="demo" aria-labelledby="demo-title">
+        <div>
+          <p class="eyebrow">Интерактивное демо</p>
+          <h2 id="demo-title">Попробуйте задание</h2>
+          <p class="section-copy">Фрагмент интерактивной экспедиции с выбором ответа. Это демо — симуляция механики из приложения.</p>
+          <svg class="demo-arrow" viewBox="0 0 76 34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3c15 26 40 31 71 14m-14-1 14 1-6 14"/></svg>
+        </div>
+        <div class="exercise" id="exercise" hidden>
+          <div id="exercise-main">
+            <div class="exercise-toolbar">
+              <button class="circle" id="previous" type="button" aria-label="Вернуться к выбору ответа" disabled><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></button>
+              <div class="progress" id="progress" role="progressbar" aria-label="Прогресс демо" aria-valuemin="0" aria-valuemax="3" aria-valuenow="1" aria-valuetext="Шаг 1 из 3. Прочитайте вопрос">
+                <span class="filled"></span><span></span><span></span>
+              </div>
+              <button class="circle" id="close-exercise" type="button" aria-label="Закрыть демо"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+            </div>
+            <p class="eyebrow">Версия</p>
+            <p class="clue">Посмотри на материалы архивиста.</p>
+            <h3 class="question" id="exercise-question">Что действительно позволяет узнать кадр?</h3>
+          </div>
+          <div class="answers" id="answers" role="group" aria-labelledby="exercise-question">
+            <button type="button" class="answer" aria-pressed="false"><span class="letter" aria-hidden="true">А</span> Только горящий фонарь</button>
+            <button type="button" class="answer" aria-pressed="false" data-correct><span class="letter" aria-hidden="true">Б</span> Направление движения Веры</button>
+            <button type="button" class="answer" aria-pressed="false"><span class="letter" aria-hidden="true">В</span> Причину ухода</button>
+            <button class="button button--gold exercise-action" id="check-answer" type="button" hidden>Проверить ответ</button>
+          </div>
+          <div class="result-content" id="result" hidden>
+            <h4 id="result-title" tabindex="-1"></h4>
+            <p>По кадру можно определить направление движения Веры. Для вывода о причине ухода нужны дополнительные материалы.</p>
+            <button class="button exercise-action" id="restart" type="button">Начать заново</button>
+          </div>
+          <div class="demo-closed" id="exercise-closed" hidden>
+            <p>Демо закрыто.</p>
+            <button class="button button--gold exercise-action" id="open-exercise" type="button">Открыть задание</button>
+          </div>
+        </div>
+        <noscript><p class="section-copy">Для выбора и проверки ответа включите JavaScript.</p></noscript>
+      </section>
+
+      <section class="panel about-section" id="about" aria-labelledby="about-title">
+        <div>
+          <p class="eyebrow">О проекте</p>
+          <h2 id="about-title">Задача и решение</h2>
+          <p class="section-copy">Создать удобный и увлекательный каталог экспедиций в экосистеме Telegram с понятной навигацией, интерактивными заданиями и современным визуальным стилем.</p>
+        </div>
+        <div class="feature">
+          <svg class="icon solid" aria-hidden="true"><use href="#i-bolt"/></svg>
+          <h3>Увлекает</h3>
+          <p>Интерактивные задания и последовательный прогресс</p>
+        </div>
+        <div class="feature">
+          <svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg>
+          <h3>Удобен</h3>
+          <p>Структурированный каталог и быстрый доступ к сериям</p>
+        </div>
+        <div class="feature">
+          <svg class="icon solid" aria-hidden="true"><use href="#i-telegram"/></svg>
+          <h3>В среде Telegram</h3>
+          <p>Работает как мини-приложение</p>
+        </div>
+      </section>
+
+      <div class="panel details">
+        <section id="structure" aria-labelledby="structure-title">
+          <p class="eyebrow">Структура проекта</p>
+          <h2 id="structure-title">Из чего состоит продукт</h2>
+          <p class="section-copy">Основные блоки и пользовательский сценарий.</p>
+          <ol class="flow">
+            <li class="flow-item"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg><h3>Каталог экспедиций</h3><p>Серии, фильтры, подборки</p></li>
+            <li class="flow-item"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><h3>Экспедиция</h3><p>Последовательность заданий</p></li>
+            <li class="flow-item"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><h3>Прогресс</h3><p>Прохождение и результаты</p></li>
+            <li class="flow-item"><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg><h3>Игровые механики</h3><p>Активности и игровая экономика</p></li>
+          </ol>
+        </section>
+        <section class="technology" id="technology" aria-labelledby="technology-title">
+          <p class="eyebrow">Технологии</p>
+          <h2 id="technology-title">На чём реализовано</h2>
+          <p class="section-copy">Кейс на HTML, CSS и JavaScript показывает сценарий Telegram Mini App.</p>
+          <ul class="tech-list">
+            <li class="tech-item"><span class="badge badge--html" aria-hidden="true">5</span> HTML</li>
+            <li class="tech-item"><span class="badge badge--css" aria-hidden="true">3</span> CSS</li>
+            <li class="tech-item"><span class="badge" aria-hidden="true">JS</span> JavaScript</li>
+            <li class="tech-item"><svg class="icon solid" aria-hidden="true"><use href="#i-telegram"/></svg> Telegram Mini Apps</li>
+            <li class="tech-item"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg> Веб-интерфейс</li>
+          </ul>
+        </section>
+      </div>
+
+      <section class="panel contact" aria-labelledby="contact-title">
+        <svg class="contours" viewBox="0 0 1000 550" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#i-contours"/></svg>
+        <div class="contact-inner">
+          <div>
+            <h2 id="contact-title">Обсудить проект</h2>
+            <p>Свяжитесь, чтобы посмотреть демо подробнее или обсудить схожую задачу.</p>
+          </div>
+          <a class="button button--gold" href="https://t.me/i4qall" aria-label="Связаться в Telegram с @i4qall">
+            <svg class="icon solid" aria-hidden="true"><use href="#i-telegram"/></svg> Связаться
+          </a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const exercise = document.querySelector('#exercise');
+    const exerciseMain = document.querySelector('#exercise-main');
+    const answers = document.querySelector('#answers');
+    const options = [...answers.querySelectorAll('.answer')];
+    const progress = document.querySelector('#progress');
+    const progressBars = [...progress.children];
+    const previous = document.querySelector('#previous');
+    const check = document.querySelector('#check-answer');
+    const result = document.querySelector('#result');
+    const resultTitle = document.querySelector('#result-title');
+    const closed = document.querySelector('#exercise-closed');
+    const open = document.querySelector('#open-exercise');
+    let selected = null;
+
+    function updateProgress(step, description) {
+      progress.setAttribute('aria-valuenow', step);
+      progress.setAttribute('aria-valuetext', `Шаг ${step} из 3. ${description}`);
+      progressBars.forEach((bar, index) => bar.classList.toggle('filled', index < step));
+    }
+
+    function resetExercise() {
+      selected = null;
+      options.forEach(option => option.setAttribute('aria-pressed', 'false'));
+      exerciseMain.hidden = false;
+      answers.hidden = false;
+      result.hidden = true;
+      closed.hidden = true;
+      previous.disabled = true;
+      check.hidden = true;
+      updateProgress(1, 'Прочитайте вопрос');
+    }
+
+    options.forEach(option => {
+      option.addEventListener('click', () => {
+        selected = option;
+        options.forEach(item => item.setAttribute('aria-pressed', String(item === selected)));
+        check.hidden = false;
+        updateProgress(2, 'Ответ выбран');
+      });
+    });
+
+    check.addEventListener('click', () => {
+      if (!selected) return;
+      resultTitle.textContent = selected.hasAttribute('data-correct') ? 'Верно!' : 'Ответ можно уточнить';
+      answers.hidden = true;
+      result.hidden = false;
+      previous.disabled = false;
+      updateProgress(3, 'Задание завершено');
+      resultTitle.focus();
+    });
+
+    previous.addEventListener('click', () => {
+      result.hidden = true;
+      answers.hidden = false;
+      previous.disabled = true;
+      updateProgress(2, 'Ответ выбран');
+      selected.focus();
+    });
+
+    document.querySelector('#close-exercise').addEventListener('click', () => {
+      exerciseMain.hidden = true;
+      answers.hidden = true;
+      result.hidden = true;
+      closed.hidden = false;
+      open.focus();
+    });
+
+    [open, document.querySelector('#restart')].forEach(button => {
+      button.addEventListener('click', () => {
+        resetExercise();
+        options[0].focus();
+      });
+    });
+
+    exercise.hidden = false;
+  </script>
+</body>
+</html>

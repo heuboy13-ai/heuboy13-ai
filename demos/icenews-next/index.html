@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eef5ff">
+  <meta name="description" content="IceNews Next — кейс о редакционной платформе с интерактивной демонстрацией на вымышленных материалах.">
+  <title>IceNews Next — кейс редакционной платформы</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #0a142d;
+      --muted: #3b5273;
+      --blue: #005fcf;
+      --line: #d7e5f7;
+      --tint: #e6f1ff;
+      --surface: #f7fbff;
+      --shadow: 0 7px 18px #204a8a14;
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      color: var(--ink);
+      background: #edf4fe;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body, h1, h2, h3, p { margin: 0; }
+    button { font: inherit; cursor: pointer; }
+    a { color: inherit; }
+    :focus-visible { outline: 3px solid #0056c5; outline-offset: 3px; }
+    [id] { scroll-margin-block-start: 1.25rem; }
+    .wrap { width: min(1120px, calc(100% - 72px)); margin-inline: auto; }
+    .skip {
+      position: fixed;
+      z-index: 4;
+      left: .75rem;
+      top: .75rem;
+      transform: translateY(-180%);
+      padding: .65rem 1rem;
+      border-radius: .5rem;
+      color: white;
+      background: var(--blue);
+    }
+    .skip:focus { transform: none; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      clip-path: inset(50%);
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .site-header { background: #f6faff; border-bottom: 1px solid var(--line); }
+    .header-inner {
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .75rem 1.25rem;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: .55rem;
+      font-weight: 850;
+      letter-spacing: -.04em;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+    .brand-mark {
+      display: inline-grid;
+      place-items: center;
+      width: 24px;
+      height: 26px;
+      background: #006cff;
+      color: #0060d8;
+      clip-path: polygon(50% 0, 94% 24%, 94% 76%, 50% 100%, 6% 76%, 6% 24%);
+    }
+    .brand-mark::after {
+      content: "";
+      width: 20px;
+      height: 22px;
+      clip-path: inherit;
+      background: conic-gradient(from 0deg, #f8fcff 0 57deg, currentColor 57deg 63deg, #c0dcfd 63deg 116deg, currentColor 116deg 124deg, #eff7ff 124deg 177deg, currentColor 177deg 183deg, #badbff 183deg 237deg, currentColor 237deg 243deg, #f8fcff 243deg 297deg, currentColor 297deg 303deg, #c0dcfd 303deg 357deg, currentColor 357deg);
+    }
+    .site-nav, .board-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .15rem .4rem; }
+    .site-nav a, .board-nav a, .board-side a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 42px;
+      padding: .4rem .8rem;
+      border-radius: .65rem;
+      color: #183259;
+      font-size: .85rem;
+      font-weight: 650;
+      text-decoration: none;
+    }
+    .site-nav a:first-child, .site-nav a:hover, .board-nav a:hover, .board-side a:hover, .board-side a:first-child {
+      color: #004eaa;
+      background: var(--tint);
+    }
+    .site-nav a:first-child { box-shadow: inset 0 -2px #0072ff; }
+
+    main { position: relative; isolation: isolate; overflow: clip; padding-bottom: 44px; }
+    .backdrop { position: absolute; z-index: -1; inset: 0; overflow: hidden; pointer-events: none; }
+    .backdrop::before, .backdrop::after {
+      content: "";
+      position: absolute;
+      border: 2px solid #fffffff0;
+      border-radius: 65px;
+      box-shadow: inset 0 1px 5px #5fa1f270, 0 15px 75px #93b7ec1c;
+    }
+    .backdrop::before {
+      top: 76px;
+      left: 49%;
+      width: 81vw;
+      height: 31rem;
+      transform: rotate(-27deg);
+      background: linear-gradient(160deg, #a5cbfb99, #d5e7ff40 65%, #b7d6fa70);
+    }
+    .backdrop::after {
+      left: -9%;
+      top: 352px;
+      width: 86vw;
+      height: 36rem;
+      transform: rotate(-28deg);
+      background: linear-gradient(135deg, #8cbdf970, #e6f2ff06 55%);
+    }
+    main::after {
+      content: "";
+      position: absolute;
+      z-index: -2;
+      inset: 0;
+      background: radial-gradient(ellipse at 86% 25%, #cbdffb 0, transparent 48%),
+        linear-gradient(#edf4fe 0%, #f9fbfe 75%, #e8f2ff 100%);
+    }
+    .hero {
+      position: relative;
+      isolation: isolate;
+      min-height: 405px;
+      display: grid;
+      align-content: center;
+      padding-block: 36px 26px;
+    }
+    .hero-copy { max-width: 34rem; }
+    .eyebrow {
+      color: #405c85;
+      font-size: .76rem;
+      font-weight: 750;
+      text-transform: uppercase;
+      letter-spacing: .075em;
+    }
+    .hero h1 {
+      font-size: clamp(2.5rem, 7.3vw, 4.65rem);
+      line-height: 1.01;
+      margin-block: .85rem;
+      letter-spacing: -.067em;
+      font-weight: 850;
+    }
+    .hero h1 span { color: #0668d4; }
+    .hero h2 {
+      max-width: 26rem;
+      font-size: clamp(1.47rem, 3.1vw, 2rem);
+      line-height: 1.08;
+      letter-spacing: -.035em;
+    }
+    .hero-copy > .lead { max-width: 27rem; margin-top: .9rem; }
+    .lead { color: var(--muted); line-height: 1.45; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: .55rem .65rem; align-items: center; margin-top: 1rem; }
+    .button, .pill {
+      display: inline-flex;
+      gap: .55rem;
+      align-items: center;
+      padding: .5rem .85rem;
+      border: 1px solid transparent;
+      border-radius: .85rem;
+      color: #154476;
+      background: #dfeeff;
+      font-size: .85rem;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .button { min-height: 44px; color: #004d9f; border-color: #9ac6fb; }
+    .button:hover { background: #d2e7ff; }
+    .pill { font-size: .75rem; }
+    .screen-icon {
+      position: relative;
+      width: 17px;
+      height: 12px;
+      border: 2px solid #0064da;
+      border-radius: 2px;
+      margin-bottom: 3px;
+    }
+    .screen-icon::after {
+      content: "";
+      position: absolute;
+      bottom: -5px;
+      left: 3px;
+      width: 7px;
+      border-bottom: 2px solid #0064da;
+    }
+    .ice {
+      position: absolute;
+      z-index: -1;
+      top: 32px;
+      right: 24%;
+      width: clamp(112px, 17vw, 188px);
+      aspect-ratio: .9;
+      filter: drop-shadow(0 13px 15px #347bd050);
+      pointer-events: none;
+    }
+    .ice i { position: absolute; inset: 0; clip-path: var(--cut); }
+    .ice i::after { content: ""; position: absolute; inset: 3px; clip-path: inherit; background: var(--fill); }
+    .ice i:nth-child(1) { --cut: polygon(49% 1%, 4% 24%, 49% 49%); --fill: linear-gradient(136deg, #75aceb, #f6fcffc7 52%, #9ec7f578); background: #8ebdf5; }
+    .ice i:nth-child(2) { --cut: polygon(51% 1%, 96% 24%, 51% 49%); --fill: linear-gradient(25deg, #f6fcff, #b1d5fb75 48%, #6aa9ed); background: #498fee; }
+    .ice i:nth-child(3) { --cut: polygon(3% 26%, 48% 50%, 3% 74%); --fill: linear-gradient(124deg, #80b7f4, #e6f5ffd9 50%, #a8c9f8); background: #3180f3; }
+    .ice i:nth-child(4) { --cut: polygon(97% 26%, 52% 50%, 97% 74%); --fill: linear-gradient(160deg, #8ab9f3, #f0f9ffd9 67%, #90b8f3); background: #75aaf5; }
+    .ice i:nth-child(5) { --cut: polygon(4% 76%, 49% 51%, 49% 99%); --fill: linear-gradient(20deg, #80aef3, #f5fcff 43%, #a7cdfc); background: #4a93f8; }
+    .ice i:nth-child(6) { --cut: polygon(96% 76%, 51% 51%, 51% 99%); --fill: linear-gradient(152deg, #83b1f3, #f6fcffdf 55%, #a0c9f8); background: #94bdef; }
+
+    .board {
+      margin-inline: clamp(0px, 3.1vw, 36px);
+      border: 1px solid #a6c8f5;
+      border-radius: 24px;
+      background: #f3f8ff;
+      box-shadow: inset 0 0 0 3px #ffffffd9, 0 4px 0 #8db9ef, 0 16px 30px #2c77cb45;
+    }
+    .board-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: .25rem 1rem;
+      padding: .35rem 1.5rem;
+      border-bottom: 1px solid var(--line);
+    }
+    .board-head .brand { font-size: .85rem; }
+    .board-head .brand-mark { scale: .82; }
+    .board-nav { gap: .1rem; }
+    .board-nav a { min-height: 38px; padding-inline: .65rem; font-size: .76rem; }
+    .board-tag { margin-left: auto; }
+    .board-body { display: grid; grid-template-columns: minmax(125px, .75fr) minmax(0, 4fr); }
+    .board-side {
+      display: flex;
+      flex-direction: column;
+      gap: .35rem;
+      padding: .85rem .65rem;
+      border-right: 1px solid var(--line);
+    }
+    .board-side a { gap: .5rem; min-height: 44px; padding-inline: .55rem; font-size: .77rem; }
+    .side-icon { color: #0065d4; font-size: 1.1rem; font-weight: 800; width: 1.2em; text-align: center; }
+    .board-main { min-width: 0; padding: 1rem; }
+    .board-title { margin-bottom: .85rem; }
+    .board-title h2 { font-size: 1.3rem; letter-spacing: -.045em; }
+    .board-title p { margin-top: .25rem; color: var(--muted); font-size: .8rem; }
+    .work-area { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr); gap: .6rem; }
+    .materials, .detail {
+      min-width: 0;
+      border: 1px solid #e0ebfa;
+      border-radius: 14px;
+      background: linear-gradient(165deg, #fbfdff, #eef5ff);
+    }
+    .materials { padding: .65rem; }
+    .materials h3 { margin: .25rem .4rem .55rem; font-size: .9rem; }
+    .materials-list { display: grid; gap: .2rem; }
+    .material {
+      width: 100%;
+      display: flex;
+      gap: .7rem;
+      align-items: center;
+      border: 1px solid transparent;
+      border-radius: .65rem;
+      padding: .5rem;
+      color: var(--ink);
+      background: transparent;
+      text-align: left;
+    }
+    .material:hover, .material[aria-pressed="true"] { border-color: #cae0f9; background: #e2efff; }
+    .material strong { display: block; font-size: .83rem; line-height: 1.2; overflow-wrap: anywhere; }
+    .material-status { display: flex; align-items: baseline; gap: .35em; color: var(--muted); margin-top: .33rem; font-size: .72rem; }
+    .material-status::before { content: ""; flex: 0 0 6px; height: 6px; border-radius: 50%; background: #557293; }
+    .material-status[data-stage="1"]::before { background: #0876d2; }
+    .material-status[data-stage="2"]::before { background: #996000; }
+    .material-status[data-stage="3"]::before { background: #1c795b; }
+
+    .art { position: relative; isolation: isolate; overflow: hidden; }
+    .art::before, .art::after { content: ""; position: absolute; inset: 0; }
+    .art--city { background: linear-gradient(154deg, #c3e1f6, #4588c2); }
+    .art--city::before { clip-path: polygon(19% 100%, 65% 18%, 100% 51%, 100% 100%); background: linear-gradient(153deg, #a18f87, #f2e7dc 48%, #c7b9ae); }
+    .art--city::after { clip-path: polygon(65% 18%, 100% 51%, 100% 100%, 65% 100%); background: repeating-linear-gradient(90deg, transparent 0 32px, #1a2e4452 34px 35px), linear-gradient(145deg, #607c9d, #a4b8cc 58%, #6685a4 59%, #263b51 67%); }
+    .art--library { background: linear-gradient(150deg, #f8eadd, #82b4d7 55%, #376f9c); }
+    .art--library::before { clip-path: polygon(0 100%, 0 68%, 29% 42%, 63% 28%, 96% 42%, 100% 58%, 100% 100%); background: linear-gradient(130deg, #e8d2ba, #9d7e67); }
+    .art--library::after { clip-path: polygon(0 100%, 0 77%, 66% 38%, 98% 52%, 100% 100%); background: repeating-linear-gradient(90deg, #32536d 0 8px, #8aa7b8 9px 16px, #3e5264 17px 19px); }
+    .art--garden { background: linear-gradient(125deg, #d1eaf2, #89c7de 46%, #5a9889 70%, #335e58); }
+    .art--garden::before { clip-path: polygon(0 100%, 0 75%, 24% 58%, 48% 72%, 69% 45%, 100% 21%, 100% 100%); background: linear-gradient(148deg, #89b287, #346858); }
+    .art--garden::after { clip-path: polygon(22% 100%, 60% 70%, 86% 45%, 75% 67%, 48% 100%); background: linear-gradient(30deg, #bcaf98, #e5dfc2); }
+    .material-art { width: clamp(40px, 6vw, 66px); height: 50px; border-radius: .5rem; flex-shrink: 0; }
+    .detail { padding: .8rem .95rem; }
+    .detail h3 { font-size: 1.12rem; margin: .2rem 0 .45rem; line-height: 1.2; letter-spacing: -.025em; }
+    .stage-tabs { display: flex; flex-wrap: wrap; gap: .2rem; border-bottom: 1px solid var(--line); margin-bottom: .6rem; }
+    .stage-tab {
+      min-height: 44px;
+      padding: .3rem .55rem;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      color: #2b456b;
+      background: transparent;
+      font-size: .76rem;
+      font-weight: 700;
+    }
+    .stage-tab:hover { background: #e8f2ff; }
+    .stage-tab[aria-pressed="true"] { color: #0057ba; border-color: #006df0; }
+    .detail-art { min-height: 100px; height: clamp(105px, 11vw, 142px); border-radius: .55rem; }
+    .detail-copy { margin-block: .65rem .55rem; color: var(--muted); font-size: .82rem; line-height: 1.45; }
+    .detail-action { padding-block: .38rem; font-size: .78rem; }
+
+    .workflow { margin-top: 62px; }
+    .section-title { margin-block: .35rem .25rem; font-size: clamp(1.55rem, 3.7vw, 2.2rem); line-height: 1.12; letter-spacing: -.045em; }
+    .workflow .lead { max-width: 42rem; }
+    .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; margin-block: 1rem 0; padding: 0; list-style: none; }
+    .steps li { position: relative; }
+    .steps li:not(:last-child)::after {
+      content: "→";
+      position: absolute;
+      right: -24px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 1.1rem;
+      font-weight: 750;
+      color: #174a83;
+    }
+    .step, .info-card, .contact { border: 1px solid #dceaff; border-radius: 17px; background: #f8fbffeb; box-shadow: var(--shadow); }
+    .step { height: 100%; display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: .75rem; align-items: start; padding: .9rem; }
+    .step-icon, .contact-icon {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      color: #0062d4;
+      background: #e3efff;
+      font-size: 1.45rem;
+      font-weight: 800;
+    }
+    .step h3 { font-size: 1rem; line-height: 1.2; }
+    .step p { color: var(--muted); font-size: .8rem; line-height: 1.4; margin-top: .35rem; }
+    .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 22px; }
+    .info-card { padding: 1rem; }
+    .info-card h2, .contact h2 { font-size: 1.35rem; letter-spacing: -.035em; }
+    .info-card > p, .contact p { color: var(--muted); font-size: .82rem; line-height: 1.4; margin-top: .3rem; }
+    .technology { display: flex; flex-wrap: wrap; gap: .6rem; list-style: none; padding: 0; margin: .8rem 0 0; }
+    .technology li {
+      flex: 1 1 78px;
+      display: grid;
+      place-items: center;
+      align-content: center;
+      gap: .4rem;
+      padding: .65rem .45rem;
+      border: 1px solid #dfebfb;
+      border-radius: 11px;
+      font-size: .73rem;
+      font-weight: 700;
+      background: #f9fcff;
+      box-shadow: var(--shadow);
+    }
+    .tech-icon { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: #e3efff; color: #0056b9; font-size: .95rem; }
+    .role { list-style: none; padding: 0; margin: .65rem 0 0; }
+    .role li { display: flex; gap: .5rem; align-items: baseline; margin-top: .4rem; font-size: .83rem; line-height: 1.4; }
+    .role li::before { content: "✓"; color: #005dcc; font-weight: 800; }
+    .contact { display: flex; align-items: center; gap: .9rem; margin-top: 24px; padding: 1.15rem; }
+    .contact-icon { flex: 0 0 48px; height: 48px; }
+    .contact .button { margin-left: auto; white-space: nowrap; }
+
+    @media (max-width: 850px) {
+      .wrap { width: calc(100% - 40px); }
+      .board { margin-inline: 0; }
+      .board-body { grid-template-columns: minmax(0, 1fr); }
+      .board-side { display: none; }
+      .ice { right: 13%; }
+    }
+    @media (max-width: 620px) {
+      .wrap { width: calc(100% - 28px); }
+      .header-inner { flex-wrap: wrap; gap: .2rem; padding-block: .45rem; }
+      .header-inner > .brand { min-height: 40px; }
+      .site-nav a { padding-inline: .6rem; }
+      .hero { min-height: 0; padding-block: 28px 22px; }
+      .hero h1 { margin-block: .65rem; }
+      .hero h2 { max-width: 20rem; }
+      .ice { top: 35px; right: 0; opacity: .23; }
+      .board { border-radius: 18px; }
+      .board-head { gap: .3rem .6rem; padding: .4rem .75rem; }
+      .board-nav { display: none; }
+      .board-tag { margin-left: 0; }
+      .board-main { padding: .75rem; }
+      .work-area { grid-template-columns: minmax(0, 1fr); }
+      .materials-list { gap: .15rem; }
+      .material { min-height: 52px; padding: .35rem .45rem; }
+      .material-art { height: 40px; }
+      .detail { padding: .65rem; }
+      .workflow { margin-top: 41px; }
+      .steps { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+      .steps li:not(:last-child)::after { content: "↓"; top: auto; right: 50%; bottom: -18px; transform: translateX(50%); }
+      .facts { grid-template-columns: minmax(0, 1fr); }
+      .contact { flex-wrap: wrap; }
+      .contact > div { flex: 1 1 140px; }
+      .contact .button { margin-left: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body id="top">
+  <a class="skip" href="#main">К содержанию</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"></span>IceNews Next</a>
+      <nav class="site-nav" aria-label="Навигация по кейсу">
+        <a href="#top">Главная</a>
+        <a href="#demo">Редакция</a>
+        <a href="#workflow">Сценарий</a>
+        <a href="#facts">Технологии</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="backdrop" aria-hidden="true"></div>
+    <div class="wrap">
+      <section class="hero" aria-labelledby="case-title">
+        <div class="ice" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="hero-copy">
+          <p class="eyebrow">Продуктовый кейс · Веб-разработка</p>
+          <h1 id="case-title">IceNews <span>Next</span></h1>
+          <h2>Редакционная платформа для работы с новостными материалами</h2>
+          <p class="lead">Кейс о разработке редакционной системы, в которой команда собирает материалы из источников, готовит их и проверяет в едином рабочем пространстве.</p>
+          <div class="hero-actions">
+            <a class="button" href="#demo"><span class="screen-icon" aria-hidden="true"></span>Демонстрация интерфейса</a>
+            <span class="pill">Без публикации</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="board" id="demo" aria-labelledby="demo-title">
+        <div class="board-head">
+          <div class="brand"><span class="brand-mark" aria-hidden="true"></span>IceNews Next</div>
+          <nav class="board-nav" aria-label="Разделы демонстрации">
+            <a href="#demo">Редакция</a>
+            <a href="#materials">Материалы</a>
+            <a href="#workflow">Рабочий процесс</a>
+          </nav>
+          <span class="pill board-tag">Вымышленные данные</span>
+        </div>
+        <div class="board-body">
+          <nav class="board-side" aria-label="Редакционная панель">
+            <a href="#demo"><span class="side-icon" aria-hidden="true">▱</span>Редакция</a>
+            <a href="#materials"><span class="side-icon" aria-hidden="true">▤</span>Материалы</a>
+            <a href="#workflow"><span class="side-icon" aria-hidden="true">⇥</span>Этапы работы</a>
+          </nav>
+          <div class="board-main">
+            <div class="board-title">
+              <h2 id="demo-title">Редакционная панель</h2>
+              <p>Выберите материал и пройдите этапы работы с ним.</p>
+            </div>
+            <div class="work-area">
+              <section class="materials" id="materials" aria-labelledby="materials-title">
+                <h3 id="materials-title">Материалы</h3>
+                <div class="materials-list" role="group" aria-labelledby="materials-title">
+                  <button class="material" type="button" data-material="city" aria-pressed="true" aria-controls="material-detail">
+                    <span class="art art--city material-art" aria-hidden="true"></span>
+                    <span><strong>Развитие городских пространств</strong><span class="material-status" data-stage="0">Из источника</span></span>
+                  </button>
+                  <button class="material" type="button" data-material="library" aria-pressed="false" aria-controls="material-detail">
+                    <span class="art art--library material-art" aria-hidden="true"></span>
+                    <span><strong>Новый зал библиотеки</strong><span class="material-status" data-stage="0">Из источника</span></span>
+                  </button>
+                  <button class="material" type="button" data-material="garden" aria-pressed="false" aria-controls="material-detail">
+                    <span class="art art--garden material-art" aria-hidden="true"></span>
+                    <span><strong>Волонтёры и городской сад</strong><span class="material-status" data-stage="0">Из источника</span></span>
+                  </button>
+                </div>
+              </section>
+              <section class="detail" id="material-detail" aria-labelledby="detail-title">
+                <h3 id="detail-title">Развитие городских пространств</h3>
+                <div class="stage-tabs" role="group" aria-label="Этап материала">
+                  <button class="stage-tab" type="button" data-stage="0" aria-pressed="true" aria-controls="detail-copy">Источник</button>
+                  <button class="stage-tab" type="button" data-stage="1" aria-pressed="false" aria-controls="detail-copy">Подготовка</button>
+                  <button class="stage-tab" type="button" data-stage="2" aria-pressed="false" aria-controls="detail-copy">Проверка</button>
+                </div>
+                <div class="art art--city detail-art" id="detail-art" aria-hidden="true"></div>
+                <p class="detail-copy" id="detail-copy">Вымышленная лента «Городской вестник» сообщила о проекте нового общественного пространства.</p>
+                <button class="button detail-action" id="detail-action" type="button">Взять в подготовку</button>
+                <p id="demo-status" class="sr-only" role="status"></p>
+              </section>
+            </div>
+            <noscript><p class="lead">Для переключения материалов и этапов включите JavaScript в браузере.</p></noscript>
+          </div>
+        </div>
+      </section>
+
+      <section class="workflow" id="workflow" aria-labelledby="workflow-title">
+        <p class="eyebrow">Локальный демонстрационный сценарий</p>
+        <h2 class="section-title" id="workflow-title">Источник → Подготовка → Проверка</h2>
+        <p class="lead">Путь материала от поступления в редакцию до завершения редакторской проверки.</p>
+        <ol class="steps" role="list">
+          <li><div class="step"><span class="step-icon" aria-hidden="true">◔</span><div><h3>Источник</h3><p>Материал поступает из подключённого источника в очередь редакции.</p></div></div></li>
+          <li><div class="step"><span class="step-icon" aria-hidden="true">✎</span><div><h3>Подготовка</h3><p>Автор уточняет содержание, структурирует и оформляет текст.</p></div></div></li>
+          <li><div class="step"><span class="step-icon" aria-hidden="true">✓</span><div><h3>Проверка</h3><p>Редактор сверяет текст с источником и проверяет оформление.</p></div></div></li>
+        </ol>
+      </section>
+
+      <div class="facts" id="facts">
+        <section class="info-card" aria-labelledby="tech-title">
+          <h2 id="tech-title">Технологии</h2>
+          <p>Сбор материалов, фоновые задачи и хранение данных.</p>
+          <ul class="technology" role="list">
+            <li><span class="tech-icon" aria-hidden="true">TS</span>TypeScript</li>
+            <li><span class="tech-icon" aria-hidden="true">⚛</span>React</li>
+            <li><span class="tech-icon" aria-hidden="true">N</span>Next.js</li>
+            <li><span class="tech-icon" aria-hidden="true">⇥</span>pg-boss</li>
+            <li><span class="tech-icon" aria-hidden="true">▤</span>PostgreSQL</li>
+          </ul>
+        </section>
+        <section class="info-card" aria-labelledby="role-title">
+          <h2 id="role-title">Моя роль</h2>
+          <p>Веб-разработка</p>
+          <ul class="role" role="list">
+            <li>Разработка ключевых интерфейсов редакционной системы.</li>
+            <li>Реализация сценариев подготовки и проверки материалов.</li>
+            <li>Интеграция интерфейсов с внутренними сервисами.</li>
+          </ul>
+        </section>
+      </div>
+
+      <footer class="contact">
+        <span class="contact-icon" aria-hidden="true">➤</span>
+        <div><h2>Связаться со мной</h2><p>Обсудить задачу или сотрудничество.</p></div>
+        <a class="button" href="https://t.me/i4qall">Telegram @i4qall</a>
+      </footer>
+    </div>
+  </main>
+  <script>
+    const materials = {
+      city: [
+        'Вымышленная лента «Городской вестник» сообщила о проекте нового общественного пространства.',
+        'В черновике указан предмет новости. Описание разделено на детали проекта и вопросы, которые предстоит уточнить.',
+        'Редактор сверяет описание проекта с источником и проверяет, понятно ли из заголовка, о чём материал.'
+      ],
+      library: [
+        'В учебной ленте «Читальный зал» появилось сообщение о новом зале районной библиотеки.',
+        'В черновике описано назначение зала. Информация о режиме работы вынесена в отдельный абзац для уточнения.',
+        'Редактор сверяет формулировку о назначении зала с источником и проверяет структуру текста.'
+      ],
+      garden: [
+        'Вымышленная лента «Зелёный квартал» рассказала о подготовке волонтёрской встречи в городском саду.',
+        'В черновике выделены цель встречи и задачи волонтёров. Информация о расписании помечена для уточнения.',
+        'Редактор сверяет перечень работ с источником и проверяет, ясно ли описана цель встречи.'
+      ]
+    };
+
+    const statuses = ['Из источника', 'В подготовке', 'На проверке', 'Проверен'];
+    const actions = ['Взять в подготовку', 'Передать на проверку', 'Завершить проверку', 'Начать заново'];
+    const progress = { city: 0, library: 0, garden: 0 };
+    const materialButtons = [...document.querySelectorAll('.material')];
+    const stageButtons = [...document.querySelectorAll('.stage-tab')];
+    const detailTitle = document.querySelector('#detail-title');
+    const detailArt = document.querySelector('#detail-art');
+    const detailCopy = document.querySelector('#detail-copy');
+    const action = document.querySelector('#detail-action');
+    const liveStatus = document.querySelector('#demo-status');
+    let currentMaterial = 'city';
+    let visibleStage = 0;
+
+    function render() {
+      const currentButton = materialButtons.find(button => button.dataset.material === currentMaterial);
+      const currentProgress = progress[currentMaterial];
+
+      for (const button of materialButtons) {
+        const material = button.dataset.material;
+        const status = button.querySelector('.material-status');
+        button.setAttribute('aria-pressed', String(material === currentMaterial));
+        status.dataset.stage = String(progress[material]);
+        status.textContent = statuses[progress[material]];
+      }
+
+      for (const button of stageButtons) {
+        button.setAttribute('aria-pressed', String(Number(button.dataset.stage) === visibleStage));
+      }
+
+      detailTitle.textContent = currentButton.querySelector('strong').textContent;
+      detailArt.className = 'art detail-art art--' + currentMaterial;
+      detailCopy.textContent = materials[currentMaterial][visibleStage];
+      if (currentProgress === 3 && visibleStage === 2) {
+        detailCopy.textContent += ' Проверка завершена.';
+      }
+
+      const activeStage = Math.min(currentProgress, 2);
+      action.textContent = visibleStage === activeStage ? actions[currentProgress] : 'К текущему этапу';
+    }
+
+    for (const button of materialButtons) {
+      button.addEventListener('click', () => {
+        currentMaterial = button.dataset.material;
+        visibleStage = Math.min(progress[currentMaterial], 2);
+        render();
+        liveStatus.textContent = detailTitle.textContent + '. ' + statuses[progress[currentMaterial]] + '.';
+      });
+    }
+
+    for (const button of stageButtons) {
+      button.addEventListener('click', () => {
+        visibleStage = Number(button.dataset.stage);
+        render();
+        liveStatus.textContent = detailCopy.textContent;
+      });
+    }
+
+    action.addEventListener('click', () => {
+      const currentProgress = progress[currentMaterial];
+      if (visibleStage === Math.min(currentProgress, 2)) {
+        progress[currentMaterial] = (currentProgress + 1) % statuses.length;
+      }
+      visibleStage = Math.min(progress[currentMaterial], 2);
+      render();
+      liveStatus.textContent = statuses[progress[currentMaterial]] + '. ' + detailCopy.textContent;
+    });
+  </script>
+</body>
+</html>
