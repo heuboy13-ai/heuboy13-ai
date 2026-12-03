@@ -3,37 +3,497 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0a1014">
+  <meta name="theme-color" content="#080e11">
   <meta name="description" content="IceGuard — кейс Telegram-бота и Mini App для управления сообществами. Демонстрация интерфейса и архитектуры проекта.">
   <title>IceGuard — управление Telegram-сообществом</title>
   <style>
-    :root{color-scheme:dark;--bg:#0a1014;--text:#f1f5f4;--muted:#a9b8ba;--line:#34444a;--green:#49eeb4;--panel:#111a20;--font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
-    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 var(--font)}a{color:inherit}button{font:inherit}button:focus-visible,a:focus-visible{outline:2px solid var(--green);outline-offset:4px}img{display:block;max-width:100%}h1,h2,h3,p{margin:0}.wrap{width:min(1180px,calc(100% - 48px));margin:auto}.bar{min-height:77px;display:flex;align-items:center;gap:24px;border-bottom:1px solid var(--line)}.brand{text-decoration:none;white-space:nowrap;font-size:21px;font-weight:850;letter-spacing:-.06em}.brand span{color:var(--green)}.brand:before{content:'◇';font-size:28px;color:var(--green);margin-right:11px}.bar-desc{color:#c1cdce;font-size:13px;border-left:1px solid var(--line);padding-left:24px}.back{margin-left:auto;text-decoration:none;color:#dae6e4;font-size:14px}.back:hover{color:var(--green)}
-    .hero{min-height:610px;display:grid;grid-template-columns:42% 58%;align-items:center;gap:10px;padding:58px 0 46px;overflow:hidden}.hero-copy{position:relative;z-index:2}.hero h1{font-size:clamp(46px,5.6vw,75px);line-height:1.04;letter-spacing:-.055em;font-weight:800;max-width:590px}.hero h1 span{color:var(--green)}.hero p{color:#c0cccd;max-width:470px;margin-top:25px;font-size:17px}.button{display:inline-flex;align-items:center;gap:28px;background:var(--green);color:#071914;text-decoration:none;font-weight:750;border-radius:10px;padding:15px 20px;margin-top:32px}.button:hover{background:#83f5ce}.visual{height:510px;position:relative;display:flex;align-items:center;justify-content:center}.shield{width:93%;max-width:650px;mix-blend-mode:screen;opacity:.82}.phone{position:absolute;width:220px;right:4%;top:6%;border:5px solid #72818a;border-radius:25px;box-shadow:0 20px 50px #000b;overflow:hidden;background:#111a20}.phone img{width:100%;height:auto}.demo-tag{position:absolute;bottom:0;left:0;right:0;background:#11251f;color:#b9f1d8;text-align:center;padding:5px;font-size:10px;font-weight:700;letter-spacing:.03em}
-    .capabilities{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:36px 0;gap:0}.feature{display:flex;gap:19px;padding:0 28px}.feature:first-child{padding-left:0}.feature+ .feature{border-left:1px solid var(--line)}.icon{flex:none;color:var(--green);border:1px solid #34775e;border-radius:12px;width:50px;height:50px;display:grid;place-items:center}.icon svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.feature h2{font-size:19px;letter-spacing:-.02em}.feature p{font-size:14px;color:var(--muted);margin-top:8px;max-width:250px}
-    .product{display:grid;grid-template-columns:1fr 1fr;gap:75px;align-items:center;padding:86px 0;border-bottom:1px solid var(--line)}.showcase{background:#121c22;border:1px solid #34434b;border-radius:20px;padding:24px;min-height:500px;display:flex;justify-content:center;align-items:center;overflow:hidden}.showcase img{width:min(100%,290px);max-height:520px;object-fit:contain;object-position:top;border-radius:12px;box-shadow:0 18px 55px #0008}.details h2,.stack h2{font-size:clamp(30px,3.8vw,46px);letter-spacing:-.045em;line-height:1.1}.details>p{margin-top:20px;color:#bfcacc;max-width:480px}.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:27px 0 25px}.tabs button{border:1px solid #3c5555;border-radius:8px;background:transparent;color:#cedbd9;padding:9px 13px;cursor:pointer}.tabs button[aria-pressed=true]{border-color:#47e8af;background:#17382d;color:#7af5c2}.tab-copy{min-height:120px;border-top:1px solid var(--line);padding-top:22px}.tab-copy h3{font-size:18px}.tab-copy p{margin-top:8px;color:var(--muted);font-size:15px}.note{font-size:13px;color:#9aaba9;margin-top:18px}
-    .stack{display:grid;grid-template-columns:1fr 1.6fr;gap:60px;padding:64px 0 70px}.stack p{margin-top:16px;color:var(--muted);max-width:410px}.stack-right{border-left:1px solid var(--line);padding-left:34px}.tags{display:flex;flex-wrap:wrap;gap:10px}.tags span{border:1px solid #34444a;background:#131d22;border-radius:8px;padding:8px 14px;font-weight:650;font-size:14px}.disclaimer{font-size:14px;max-width:600px!important}.disclaimer strong{color:var(--green)}footer{border-top:1px solid var(--line);padding:26px 0 35px;color:#a6b6b5;font-size:13px}.footer-inner{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}footer a{color:#bcebd9}
-    @media(max-width:800px){.bar-desc{display:none}.hero{grid-template-columns:1fr;padding:65px 0 30px;gap:15px}.visual{height:430px}.shield{width:min(100%,560px)}.phone{width:190px;right:8%;top:4%}.capabilities{grid-template-columns:1fr;padding:18px 0}.feature,.feature:first-child{padding:18px 0}.feature+.feature{border-left:0;border-top:1px solid var(--line)}.feature p{max-width:none}.product{grid-template-columns:1fr;gap:35px;padding:55px 0}.showcase{min-height:400px}.details{order:-1}.stack{grid-template-columns:1fr;gap:28px;padding:50px 0}.stack-right{border-left:0;padding:0}}
-    @media(max-width:430px){.wrap{width:calc(100% - 32px)}.bar{gap:8px}.brand{font-size:18px}.back{font-size:12px}.hero h1{font-size:43px}.hero p{font-size:15px}.visual{height:340px}.phone{width:150px;right:3%}.showcase img{width:240px}.showcase{padding:18px;min-height:360px}.details h2{font-size:31px}.tabs button{padding:8px 10px;font-size:14px}}
-    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+    :root {
+      color-scheme: dark;
+      --bg: #080e11;
+      --panel: #10191d;
+      --text: #edf6f1;
+      --muted: #a7b9b6;
+      --mint: #78ebc5;
+      --line: #293b3d;
+      --font: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 var(--font); }
+    a { color: inherit; }
+    button { font: inherit; }
+    :is(a, button, [tabindex]):focus-visible { outline: 2px solid var(--mint); outline-offset: 5px; }
+    [hidden] { display: none !important; }
+    img { display: block; max-width: 100%; }
+    h1, h2, h3, p, figure { margin: 0; }
+    h2 { font: 400 clamp(35px, 4.5vw, 62px)/1.07 Georgia, serif; letter-spacing: -.045em; }
+    .wrap { width: min(1280px, calc(100% - 112px)); margin-inline: auto; }
+    .icon { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+    .skip { position: absolute; z-index: 4; inset: 12px auto auto 12px; padding: 8px 14px; background: var(--bg); transform: translateY(-160%); }
+    .skip:focus { transform: none; }
+
+    .bar {
+      display: flex; justify-content: space-between; align-items: center; gap: 20px;
+      min-height: 84px; border-bottom: 1px solid var(--line);
+    }
+    .brand { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; text-decoration: none; font-size: 20px; font-weight: 760; letter-spacing: -.055em; }
+    .brand .icon { color: var(--mint); width: 24px; height: 24px; }
+    .nav { display: flex; align-items: center; gap: clamp(18px, 3vw, 48px); }
+    .nav a, .back { color: var(--muted); font-size: 14px; font-weight: 570; text-decoration: none; }
+    .nav a:hover, .back:hover { color: var(--mint); }
+    .back { display: inline-flex; align-items: center; gap: 8px; padding-block: 10px; }
+    .back .icon { width: 16px; height: 16px; }
+
+    .hero-shell { overflow: clip; }
+    .hero {
+      display: grid; grid-template-columns: minmax(0, .87fr) minmax(0, 1.13fr); align-items: center;
+      min-height: clamp(510px, 48vw, 680px);
+    }
+    .hero-copy { position: relative; z-index: 2; padding-block: 58px; }
+    .hero h1 { font: 400 clamp(48px, 6.05vw, 91px)/.93 Georgia, serif; letter-spacing: -.066em; }
+    .hero h1 span { display: block; }
+    .hero-topic { margin-top: .13em; color: var(--mint); font-size: .79em; }
+    .hero h1 em { font-weight: inherit; }
+    .hero-copy > p { max-width: 425px; margin-top: 26px; color: var(--muted); font-size: clamp(16px, 1.4vw, 19px); }
+    .hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 16px 24px; margin-top: 34px; }
+    .button {
+      display: inline-flex; align-items: center; justify-content: space-between; gap: 18px;
+      min-height: 53px; padding: 12px 17px; border: 1px solid transparent; border-radius: 8px;
+      color: #071913; background: var(--mint); text-decoration: none; font-size: 14px; font-weight: 730;
+      transition: background-color .18s ease, box-shadow .18s ease;
+    }
+    .button:hover { background: #a5fade; box-shadow: 0 0 24px #78ebc535; }
+    .secondary { color: var(--muted); font-size: 14px; font-weight: 580; text-underline-offset: 5px; }
+    .secondary:hover { color: var(--mint); }
+
+    .hero-visual {
+      --tilt-x: 0deg;
+      --tilt-y: 0deg;
+      --shift-x: 0px;
+      --shift-y: 0px;
+      position: relative; z-index: 1; align-self: stretch; min-width: 0;
+      perspective: 850px;
+    }
+    .hero-visual::before {
+      content: ""; position: absolute; inset: 9% -22% 3% -33%; pointer-events: none;
+      background: radial-gradient(ellipse at 63% 64%, #1c776858, transparent 65%);
+    }
+    .scene { position: absolute; inset: 0 -12% 0 -25%; transform-style: preserve-3d; }
+    .shield {
+      position: absolute; inset: 50% auto auto 50%; width: 100%; max-width: none; height: auto;
+      mix-blend-mode: screen;
+      transform: translate(-59%, -47%);
+    }
+    .orbit {
+      position: absolute; inset: 21% 9% 22% 8%;
+      border: 1px solid #70ddbc50; border-bottom-color: #c8a37359; border-radius: 50%;
+      pointer-events: none;
+      transform: rotate(-15deg);
+    }
+    .orbit::before, .orbit::after { content: ""; position: absolute; border-radius: 50%; }
+    .orbit::before { inset: -13%; border: 1px dashed #c8a37340; }
+    .orbit::after {
+      top: 8%; left: 20%; width: 6px; height: 6px;
+      background: #d3fff0; box-shadow: 0 0 8px 3px #78ebc5c7;
+    }
+    .hero-phone {
+      position: absolute; z-index: 1; top: 50%; right: 9%; width: min(27%, 225px); padding: 5px;
+      overflow: hidden; border: 1px solid #83ab9f; border-radius: 23px; background: #111b20;
+      box-shadow: 10px 24px 48px #000b, 0 0 30px #4bdcb43d; text-decoration: none;
+      transform: translateY(-45%) rotate(-9deg);
+    }
+    .hero-phone img { width: 100%; height: auto; border-radius: 18px; }
+    .hero-phone span { display: block; padding: 5px 3px; color: #fae0af; background: #172622; text-align: center; font-size: 11px; }
+    .hero-phone:hover { border-color: var(--mint); }
+    .hero-phone:focus-visible { outline-offset: -2px; }
+    @media (max-width: 840px) {
+      .hero-phone { width: min(27%, 175px); border-radius: 14px; }
+      .hero-phone img { border-radius: 10px; }
+    }
+    @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+      .scene {
+        transform: rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+        transition: transform .48s cubic-bezier(.2, .75, .25, 1);
+      }
+      .shield { transform: translate(-59%, -47%) translateZ(32px); }
+      .hero-phone { transform: translate3d(var(--shift-x), calc(-45% + var(--shift-y)), 100px) rotate(-9deg); }
+      .orbit {
+        transform: translateZ(54px) rotate(-15deg);
+        transition: transform .48s cubic-bezier(.2, .75, .25, 1);
+      }
+    }
+
+    .capabilities {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-block: 1px solid var(--line);
+    }
+    .feature { min-width: 0; display: grid; align-content: start; gap: 12px; padding: 31px clamp(18px, 3.2vw, 44px) 34px; }
+    .feature:first-child { padding-left: 0; }
+    .feature + .feature { border-left: 1px solid var(--line); }
+    .feature .icon { width: 27px; height: 27px; color: var(--mint); margin-bottom: 4px; }
+    .feature h3 { font-size: 22px; font-weight: 660; letter-spacing: -.035em; line-height: 1.2; }
+    .feature p { color: var(--muted); max-width: 285px; font-size: 15px; }
+
+    .product {
+      padding-block: clamp(64px, 8vw, 112px);
+      border-bottom: 1px solid var(--line); scroll-margin-top: 18px;
+    }
+    .product-intro { text-align: center; }
+    .product-intro > p { max-width: 530px; margin: 18px auto 0; color: var(--muted); }
+    .tabs { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 26px; }
+    .tab {
+      min-height: 46px; padding: 8px clamp(13px, 3vw, 36px); border-radius: 24px; border: 1px solid #405d58;
+      color: var(--muted); background: var(--panel); font-size: 14px; font-weight: 650;
+      cursor: pointer; transition: background-color .18s ease, border-color .18s ease, color .18s ease;
+    }
+    .tab:hover { color: var(--text); border-color: #609386; }
+    .tab[aria-selected="true"] { color: #071913; border-color: var(--mint); background: var(--mint); box-shadow: 0 0 24px #78ebc539; }
+    .gallery { position: relative; isolation: isolate; margin: 27px auto 0; max-width: 960px; }
+    .screen-panel { position: relative; display: grid; justify-items: center; text-align: center; }
+    .screen-panel + .screen-panel { margin-top: 20px; }
+    .screen-panel[role="tabpanel"] { margin-top: 0; }
+    .screen-top {
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      color: var(--text); font-size: 16px; font-weight: 650;
+    }
+    .demo { color: #e6c691; font-size: 12px; font-weight: 600; }
+    .screen-art { display: grid; place-items: center; width: 100%; padding: 19px 15px; }
+    .screen-art::before {
+      content: ""; position: absolute; inset: 3% 3% 3%; z-index: -1;
+      background: radial-gradient(ellipse at 50% 60%, #1d5e5072, transparent 65%);
+      pointer-events: none;
+    }
+    .screen-link {
+      position: relative; display: grid; place-items: center; width: min(100%, 224px);
+      aspect-ratio: 1 / 2.15; padding: 5px; border: 1px solid #8cc4b2; border-radius: 18px;
+      background: #0c1114; box-shadow: 0 14px 36px #000a, 0 0 29px #67e9bf3d;
+      transition: border-color .18s ease, box-shadow .18s ease;
+    }
+    .screen-link:hover, .screen-link:focus-visible { border-color: var(--mint); box-shadow: 0 20px 55px #000b, 0 0 38px #67e9bf65; }
+    .screen-link img { width: 100%; height: auto; max-height: 468px; object-fit: contain; border-radius: 12px; }
+    .screen-link > .icon {
+      position: absolute; inset: auto -12px 0 auto; width: 38px; height: 38px; padding: 9px;
+      border: 1px solid #52766e; border-radius: 7px; color: var(--mint); background: #142b27;
+    }
+    .screen-caption { min-height: 3em; padding-inline: 5px; color: var(--muted); font-size: 14px; }
+    .gallery-nav { position: absolute; inset: 0; pointer-events: none; }
+    .preview {
+      position: absolute; top: 50%; width: clamp(105px, 18%, 165px);
+      padding: 5px; border: 1px solid #5a8379; border-radius: 16px; color: var(--mint); background: #10191c;
+      box-shadow: 0 16px 40px #0009; cursor: pointer; pointer-events: auto;
+      transition: border-color .2s ease, box-shadow .2s ease;
+    }
+    .preview:first-child { left: 15%; transform: translateY(-50%) rotate(-9deg); }
+    .preview:last-child { right: 15%; transform: translateY(-50%) rotate(9deg); }
+    .preview:hover { border-color: var(--mint); box-shadow: 0 15px 40px #0009, 0 0 20px #67e9bf4d; }
+    .preview img { width: 100%; height: auto; aspect-ratio: 390 / 844; object-fit: contain; border-radius: 11px; }
+    .preview .icon {
+      position: absolute; top: 50%; width: 42px; height: 42px; padding: 11px;
+      border: 1px solid #5a8379; border-radius: 50%; background: #10191c; transform: translateY(-50%);
+    }
+    .preview:first-child .icon { left: -52px; }
+    .preview:last-child .icon { right: -52px; }
+
+    .stack { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(25px, 6vw, 90px); padding-block: clamp(61px, 7vw, 98px); }
+    .stack p { max-width: 490px; margin-top: 17px; color: var(--muted); }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+    .tags li { border: 1px solid var(--line); background: var(--panel); border-radius: 6px; padding: 7px 12px; color: #cee0da; font-size: 14px; font-weight: 620; }
+    .disclaimer { font-size: 14px; }
+    .disclaimer strong { color: var(--mint); }
+    footer { border-top: 1px solid var(--line); padding-block: 23px 30px; color: var(--muted); font-size: 13px; }
+    .footer-inner { display: flex; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; }
+    footer a { color: var(--mint); text-underline-offset: 4px; }
+
+    @media (max-width: 1050px) {
+      .wrap { width: calc(100% - 64px); }
+    }
+    @media (max-width: 840px) {
+      .wrap { width: calc(100% - 48px); }
+      .nav { display: none; }
+      .bar { min-height: 68px; }
+      .hero { display: block; min-height: 0; }
+      .hero-copy { padding: 52px 0 0; }
+      .hero h1 { font-size: clamp(40px, 10.1vw, 73px); }
+      .hero-visual { height: clamp(250px, 64vw, 475px); }
+      .scene { inset: 0 -3%; }
+      .shield { width: min(104%, 715px); }
+      .hero-visual::before { inset: 10% -12% 0; }
+      .orbit { inset: 18% 7% 24%; }
+      .feature { padding: 24px 16px; }
+      .stack { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 740px) {
+      .preview { width: 44px; height: 44px; padding: 0; border-radius: 50%; }
+      .preview:first-child { left: 4%; transform: translateY(-50%); }
+      .preview:last-child { right: 4%; transform: translateY(-50%); }
+      .preview img { display: none; }
+      .preview:first-child .icon, .preview:last-child .icon { inset: 0; border: 0; transform: none; }
+    }
+    @media (max-width: 560px) {
+      .wrap { width: calc(100% - 32px); }
+      .bar { min-height: 60px; }
+      .brand { font-size: 18px; }
+      .back { font-size: 13px; }
+      .hero-copy { padding-top: 40px; }
+      .hero-copy > p { margin-top: 17px; }
+      .hero-actions { margin-top: 24px; gap: 12px 16px; }
+      .hero-visual { height: clamp(214px, 65vw, 345px); }
+      .scene { inset-inline: -8%; }
+      .hero-phone { right: 13%; width: min(26%, 134px); }
+      .hero-phone span { padding-block: 3px; font-size: 9px; }
+      .capabilities { grid-template-columns: minmax(0, 1fr); }
+      .feature, .feature:first-child { grid-template-columns: 30px minmax(0, 1fr); padding: 17px 0; column-gap: 13px; row-gap: 4px; }
+      .feature .icon { grid-row: span 2; width: 23px; height: 23px; margin: 0; }
+      .feature + .feature { border-left: 0; border-top: 1px solid var(--line); }
+      .feature p { max-width: none; }
+      .feature h3 { font-size: 19px; }
+      .product { padding-block: 57px; }
+      .tabs { margin-top: 20px; }
+      .screen-art { padding-block: 17px; }
+      .screen-link { width: min(calc(100% - 104px), 192px); }
+      .screen-link img { max-height: 395px; }
+      .stack { padding-block: 53px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; }
+    }
   </style>
 </head>
 <body>
-  <header class="wrap bar"><a class="brand" href="#top" aria-label="IceGuard, начало страницы">ICE<span>GUARD</span></a><span class="bar-desc">Telegram-бот и Mini App для управления сообществами</span><a class="back" href="https://github.com/heuboy13-ai">← Вернуться в портфолио</a></header>
-  <main id="top" class="wrap">
-    <section class="hero"><div class="hero-copy"><h1>Спокойствие в вашем <span>сообществе</span></h1><p>IceGuard объединяет инструменты защиты, модерации и анализа активности Telegram-сообщества в боте и Mini App.</p><a class="button" href="#interface">Посмотреть интерфейс <span aria-hidden="true">↗</span></a></div><div class="visual"><img class="shield" src="assets/shield.png" alt="Фирменная иллюстрация IceGuard: щит в горном ландшафте"><div class="phone"><img src="assets/overview.png" alt="Демонстрационный экран обзора IceGuard"><div class="demo-tag">ДЕМО · ТЕСТОВЫЕ ДАННЫЕ</div></div></div></section>
-    <section class="capabilities" aria-label="Возможности проекта">
-      <article class="feature"><div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.2 8.5 8 11 4.8-2.5 8-6 8-11V5z"/></svg></div><div><h2>Защита</h2><p>Настройки правил, прав бота и отдельных модулей защиты сообщества.</p></div></article>
-      <article class="feature"><div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M17 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 5v1"/></svg></div><div><h2>Модерация</h2><p>Журнал действий и инструменты для работы с нарушениями и ограничениями.</p></div></article>
-      <article class="feature"><div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h17M7 17v-6M12 17V4M17 17V8"/></svg></div><div><h2>Аналитика</h2><p>Активность и события сообщества на основе сохранённых данных.</p></div></article>
+  <a class="skip" href="#top">Перейти к содержанию</a>
+  <header class="wrap bar">
+    <a class="brand" href="#top" aria-label="IceGuard, начало страницы">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 4 6v5.5c0 4.7 3.1 8 8 10 4.9-2 8-5.3 8-10V6l-8-3.5Z"/><path d="m8.5 12 2.3 2.3 4.7-5"/></svg>
+      IceGuard
+    </a>
+    <nav class="nav" aria-label="Разделы страницы">
+      <a href="#capabilities">Возможности</a>
+      <a href="#interface">Интерфейс</a>
+      <a href="#stack">Стек</a>
+    </nav>
+    <a class="back" href="https://github.com/heuboy13-ai">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg>
+      Портфолио
+    </a>
+  </header>
+
+  <main id="top" tabindex="-1">
+    <section class="hero-shell" aria-labelledby="main-title">
+      <div class="wrap hero">
+        <div class="hero-copy">
+          <h1 id="main-title">IceGuard <span class="hero-topic">Защита сообщества</span> <em>в Telegram</em></h1>
+          <p>Бот и Mini App для защиты, модерации и анализа активности Telegram-сообщества.</p>
+          <div class="hero-actions">
+            <a class="button" href="#interface">
+              Посмотреть интерфейс
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+            </a>
+            <a class="secondary" href="#stack">Как устроен проект</a>
+          </div>
+        </div>
+        <div class="hero-visual" id="hero-visual">
+          <div class="scene">
+            <img class="shield" src="assets/shield.png" width="1536" height="1024" fetchpriority="high" alt="Светящийся щит IceGuard среди гор и елей">
+            <div class="orbit" aria-hidden="true"></div>
+            <a class="hero-phone" href="#interface" aria-label="Посмотреть демо Mini App">
+              <img src="assets/overview.png" width="390" height="844" alt="">
+              <span>Тестовые данные</span>
+            </a>
+          </div>
+        </div>
+      </div>
     </section>
-    <section class="product" id="interface"><div class="showcase"><img id="screen" src="assets/overview.png" alt="Демонстрационный экран обзора IceGuard"></div><div class="details"><h2>Права, журнал и сохранённые события</h2><p>Интерфейс администратора помогает ориентироваться в настройках и наблюдениях сообщества. Посмотрите отдельные экраны проекта.</p><div class="tabs" role="group" aria-label="Выбор экрана интерфейса"><button type="button" data-screen="overview" aria-pressed="true">Обзор</button><button type="button" data-screen="protection" aria-pressed="false">Защита</button><button type="button" data-screen="analytics" aria-pressed="false">Аналитика</button></div><div class="tab-copy" aria-live="polite"><h3 id="screen-title">Обзор сообщества</h3><p id="screen-description">Краткая сводка активности, состояние прав и переход к настройкам защиты.</p></div><p class="note">Скриншоты из демо-среды; показатели синтетические.</p></div></section>
-    <section class="stack"><div><h2>Технологический стек</h2><p>Бот, API и интерфейс Mini App — части одного проекта для работы с Telegram-сообществами.</p></div><div class="stack-right"><div class="tags"><span>Python</span><span>FastAPI</span><span>React</span><span>TypeScript</span><span>PostgreSQL</span><span>SQLite</span></div><p class="disclaimer"><strong>Демонстрационный кейс.</strong> Здесь показаны интерфейсы и архитектура проекта на тестовых данных. Доступность отдельных функций зависит от настройки, прав бота и этапа развёртывания.</p></div></section>
+
+    <section class="wrap capabilities" id="capabilities" aria-label="Возможности проекта">
+      <article class="feature">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 4 6v5.5c0 4.7 3.1 8 8 10 4.9-2 8-5.3 8-10V6l-8-3.5Z"/><path d="m8.5 12 2.3 2.3 4.7-5"/></svg>
+        <h3>Защита</h3>
+        <p>Правила сообщества, права бота и настройки модулей защиты.</p>
+      </article>
+      <article class="feature">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M17 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 5v1"/></svg>
+        <h3>Модерация</h3>
+        <p>Журнал действий и инструменты для работы с нарушениями и ограничениями.</p>
+      </article>
+      <article class="feature">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h17M7 16v-5m5 5V4m5 12V8"/></svg>
+        <h3>Аналитика</h3>
+        <p>Сводка активности сообщества по сохранённым событиям.</p>
+      </article>
+    </section>
+
+    <section class="wrap product" id="interface" aria-labelledby="product-title">
+      <div class="product-intro">
+        <h2 id="product-title">Как устроен IceGuard</h2>
+        <p>Посмотрите, где в Mini App проверяют права бота, меняют настройки защиты и изучают активность сообщества.</p>
+        <div class="tabs" id="screen-tabs" role="tablist" aria-label="Экраны Mini App" hidden>
+          <button class="tab" type="button" id="tab-overview" role="tab" aria-controls="panel-overview" aria-selected="true">Обзор</button>
+          <button class="tab" type="button" id="tab-protection" role="tab" aria-controls="panel-protection" aria-selected="false" tabindex="-1">Защита</button>
+          <button class="tab" type="button" id="tab-analytics" role="tab" aria-controls="panel-analytics" aria-selected="false" tabindex="-1">Аналитика</button>
+        </div>
+      </div>
+
+      <div class="gallery">
+        <figure class="screen-panel" id="panel-overview">
+          <div class="screen-top"><span>Обзор сообщества</span><span class="demo">Тестовые данные</span></div>
+          <div class="screen-art">
+            <a class="screen-link" href="assets/overview.png" target="_blank" rel="noopener" aria-label="Открыть экран обзора в новой вкладке">
+              <img src="assets/overview.png" width="390" height="844" loading="lazy" decoding="async" alt="Экран обзора сообщества в IceGuard">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/></svg>
+            </a>
+          </div>
+          <figcaption class="screen-caption">Сводка активности, состояние прав и переход к настройкам защиты.</figcaption>
+        </figure>
+
+        <figure class="screen-panel" id="panel-protection">
+          <div class="screen-top"><span>Настройки и права</span><span class="demo">Тестовые данные</span></div>
+          <div class="screen-art">
+            <a class="screen-link" href="assets/protection.png" target="_blank" rel="noopener" aria-label="Открыть экран защиты в новой вкладке">
+              <img src="assets/protection.png" width="390" height="844" loading="lazy" decoding="async" alt="Экран прав и настроек защиты в IceGuard">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/></svg>
+            </a>
+          </div>
+          <figcaption class="screen-caption">Проверка прав бота, параметры защиты и доступ к журналу модерации.</figcaption>
+        </figure>
+
+        <figure class="screen-panel" id="panel-analytics">
+          <div class="screen-top"><span>Аналитика активности</span><span class="demo">Тестовые данные</span></div>
+          <div class="screen-art">
+            <a class="screen-link" href="assets/analytics.jpg" target="_blank" rel="noopener" aria-label="Открыть экран аналитики в новой вкладке">
+              <img src="assets/analytics.jpg" width="365" height="880" loading="lazy" decoding="async" alt="Экран аналитики сообщества в IceGuard">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/></svg>
+            </a>
+          </div>
+          <figcaption class="screen-caption">Сводка по сохранённым событиям за выбранный период.</figcaption>
+        </figure>
+
+        <div class="gallery-nav" id="gallery-nav" role="group" aria-label="Переключение экранов" hidden>
+          <button class="preview" type="button" aria-label="Предыдущий экран">
+            <img src="assets/analytics.jpg" width="365" height="880" loading="lazy" decoding="async" alt="">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+          </button>
+          <button class="preview" type="button" aria-label="Следующий экран">
+            <img src="assets/protection.png" width="390" height="844" loading="lazy" decoding="async" alt="">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap stack" id="stack" aria-labelledby="stack-title">
+      <div>
+        <h2 id="stack-title">Технологический стек</h2>
+        <p>Бот, API и интерфейс Mini App — части одного проекта для работы с Telegram-сообществами.</p>
+      </div>
+      <div>
+        <ul class="tags" aria-label="Технологии">
+          <li>Python</li><li>FastAPI</li><li>React</li><li>TypeScript</li><li>PostgreSQL</li><li>SQLite</li>
+        </ul>
+        <p class="disclaimer"><strong>Демонстрационный кейс.</strong> На скриншотах показаны синтетические данные. Доступность функций зависит от настройки, прав бота и этапа развёртывания.</p>
+      </div>
+    </section>
   </main>
-  <footer><div class="wrap footer-inner"><span>ICEGUARD · Кейс из портфолио Никиты Ерина</span><a href="https://github.com/heuboy13-ai">Другие проекты на GitHub ↗</a></div></footer>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <span>IceGuard · Кейс из портфолио Никиты Ерина</span>
+      <a href="https://github.com/heuboy13-ai">Другие проекты на GitHub ↗</a>
+    </div>
+  </footer>
+
   <script>
-    const screens={overview:{image:'assets/overview.png',alt:'Демонстрационный экран обзора IceGuard',title:'Обзор сообщества',description:'Краткая сводка активности, состояние прав и переход к настройкам защиты.'},protection:{image:'assets/protection.png',alt:'Демонстрационный экран защиты IceGuard',title:'Настройки и права',description:'Проверка прав бота, параметры защиты и доступ к журналу модерации.'},analytics:{image:'assets/analytics.png',alt:'Демонстрационный экран аналитики IceGuard',title:'Аналитика активности',description:'Сводка по сохранённым событиям и выбранному периоду на тестовых данных.'}};
-    document.querySelectorAll('[data-screen]').forEach(button=>button.addEventListener('click',()=>{const item=screens[button.dataset.screen];document.querySelectorAll('[data-screen]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));const img=document.getElementById('screen');img.src=item.image;img.alt=item.alt;document.getElementById('screen-title').textContent=item.title;document.getElementById('screen-description').textContent=item.description;}));
+    const tablist = document.getElementById('screen-tabs');
+    const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
+    const panels = tabs.map(tab => document.getElementById(tab.getAttribute('aria-controls')));
+    const galleryNav = document.getElementById('gallery-nav');
+    const previews = Array.from(galleryNav.querySelectorAll('button'));
+    const screenImages = panels.map(panel => panel.querySelector('img'));
+
+    function wrapScreen(index) {
+      return (index + tabs.length) % tabs.length;
+    }
+
+    function updatePreview(button, index, label) {
+      button.dataset.index = index;
+      button.setAttribute('aria-label', label + ' — ' + tabs[index].textContent);
+      button.querySelector('img').src = screenImages[index].src;
+    }
+
+    function selectScreen(index) {
+      tabs.forEach((tab, position) => {
+        const isSelected = position === index;
+        tab.setAttribute('aria-selected', String(isSelected));
+        tab.tabIndex = isSelected ? 0 : -1;
+        panels[position].hidden = !isSelected;
+      });
+      updatePreview(previews[0], wrapScreen(index - 1), 'Предыдущий экран');
+      updatePreview(previews[1], wrapScreen(index + 1), 'Следующий экран');
+    }
+
+    panels.forEach((panel, index) => {
+      panel.setAttribute('role', 'tabpanel');
+      panel.setAttribute('aria-labelledby', tabs[index].id);
+    });
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => selectScreen(index));
+      tab.addEventListener('keydown', event => {
+        let next;
+        switch (event.key) {
+          case 'ArrowRight': next = wrapScreen(index + 1); break;
+          case 'ArrowLeft': next = wrapScreen(index - 1); break;
+          case 'Home': next = 0; break;
+          case 'End': next = tabs.length - 1; break;
+          default: return;
+        }
+
+        event.preventDefault();
+        selectScreen(next);
+        tabs[next].focus();
+      });
+    });
+
+    previews.forEach(button => {
+      button.addEventListener('click', () => selectScreen(Number(button.dataset.index)));
+    });
+
+    selectScreen(0);
+    tablist.hidden = false;
+    galleryNav.hidden = false;
+
+    const visual = document.getElementById('hero-visual');
+    const sceneMotion = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+    let frame = 0;
+
+    function resetScene() {
+      cancelAnimationFrame(frame);
+      visual.style.removeProperty('--tilt-x');
+      visual.style.removeProperty('--tilt-y');
+      visual.style.removeProperty('--shift-x');
+      visual.style.removeProperty('--shift-y');
+    }
+
+    visual.addEventListener('pointermove', event => {
+      if (!sceneMotion.matches || event.pointerType === 'touch') return;
+
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const bounds = visual.getBoundingClientRect();
+        const x = Math.max(-.5, Math.min(.5, (event.clientX - bounds.left) / bounds.width - .5));
+        const y = Math.max(-.5, Math.min(.5, (event.clientY - bounds.top) / bounds.height - .5));
+
+        visual.style.setProperty('--tilt-x', (-y * 18) + 'deg');
+        visual.style.setProperty('--tilt-y', (x * 25) + 'deg');
+        visual.style.setProperty('--shift-x', (x * 40) + 'px');
+        visual.style.setProperty('--shift-y', (y * 24) + 'px');
+      });
+    }, { passive: true });
+
+    visual.addEventListener('pointerleave', resetScene);
+    visual.addEventListener('pointercancel', resetScene);
+    sceneMotion.addEventListener('change', resetScene);
   </script>
 </body>
 </html>
