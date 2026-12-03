@@ -1,0 +1,1962 @@
+<!DOCTYPE html>
+<html lang="ru" data-niche="horeca">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Synapse AI — демо персонализированного лендинга</title>
+  <meta name="description" content="Интерактивный AI-мультилендинг: автоматическая адаптация заголовков, 3D-визуала, кейсов и ROI-калькулятора под нишу и UTM-метку посетителя." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Unbounded:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    /* ============================================================
+       ADAPTIVE DESIGN TOKENS — MORPHS PER NICHE IN REAL TIME
+    ============================================================ */
+    :root {
+      --font-display: 'Unbounded', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --bg-page: #050a0e;
+      --bg-panel: rgba(11, 20, 28, 0.72);
+      --bg-panel-solid: #0b141c;
+      --bg-input: rgba(5, 11, 16, 0.85);
+      --border-subtle: rgba(255, 255, 255, 0.09);
+      --text-primary: #f2f7fa;
+      --text-secondary: #8ea3b5;
+      --text-muted: #5a7082;
+      --radius-xl: 28px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      /* Default Niche: HoReCa (Emerald + Champagne Gold) */
+      --accent: #10b981;
+      --accent-2: #f59e0b;
+      --accent-soft: rgba(16, 185, 129, 0.13);
+      --accent-border: rgba(16, 185, 129, 0.42);
+      --accent-glow: rgba(16, 185, 129, 0.28);
+      --accent-text: #03150e;
+    }
+
+    [data-niche="horeca"] {
+      --accent: #10b981;
+      --accent-2: #f59e0b;
+      --accent-soft: rgba(16, 185, 129, 0.13);
+      --accent-border: rgba(16, 185, 129, 0.44);
+      --accent-glow: rgba(16, 185, 129, 0.28);
+      --accent-text: #03150e;
+    }
+
+    [data-niche="ecom"] {
+      --accent: #22d3ee;
+      --accent-2: #34d399;
+      --accent-soft: rgba(34, 211, 238, 0.13);
+      --accent-border: rgba(34, 211, 238, 0.45);
+      --accent-glow: rgba(34, 211, 238, 0.30);
+      --accent-text: #03141a;
+    }
+
+    [data-niche="b2b"] {
+      --accent: #38bdf8;
+      --accent-2: #a78bfa;
+      --accent-soft: rgba(56, 189, 248, 0.13);
+      --accent-border: rgba(56, 189, 248, 0.44);
+      --accent-glow: rgba(56, 189, 248, 0.28);
+      --accent-text: #04121d;
+    }
+
+    [data-niche="expert"] {
+      --accent: #facc15;
+      --accent-2: #2dd4bf;
+      --accent-soft: rgba(250, 204, 21, 0.13);
+      --accent-border: rgba(250, 204, 21, 0.46);
+      --accent-glow: rgba(250, 204, 21, 0.26);
+      --accent-text: #161102;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.55;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Spatial Ambient Grid & Dynamic Glows */
+    .spatial-grid {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 56px 56px;
+      mask-image: radial-gradient(ellipse 90% 70% at 50% 10%, #000 35%, transparent 100%);
+    }
+
+    .glow-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(130px);
+      pointer-events: none;
+      z-index: 0;
+      transition: background 0.7s ease;
+    }
+    .glow-orb-1 {
+      width: 620px;
+      height: 620px;
+      top: -190px;
+      right: -120px;
+      background: radial-gradient(circle, var(--accent-glow), transparent 70%);
+    }
+    .glow-orb-2 {
+      width: 520px;
+      height: 520px;
+      bottom: -100px;
+      left: -140px;
+      background: radial-gradient(circle, rgba(255,255,255,0.05), transparent 70%);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 24px;
+      position: relative;
+      z-index: 2;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+
+    /* ============================================================
+       HUD TOP BAR + ADAPTIVE UTM TRAFFIC SIMULATOR
+    ============================================================ */
+    .navbar {
+      position: sticky;
+      top: 14px;
+      z-index: 60;
+      max-width: 1240px;
+      margin: 14px auto 0;
+      padding: 0 24px;
+    }
+
+    .navbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 11px 18px 11px 20px;
+      border-radius: 20px;
+      background: rgba(7, 13, 19, 0.78);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.02rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      display: grid;
+      place-items: center;
+      color: var(--accent);
+      box-shadow: 0 0 22px var(--accent-glow);
+      transition: all 0.4s ease;
+    }
+
+    .utm-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+    }
+
+    .utm-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.25); }
+    }
+
+    .utm-code {
+      color: var(--accent);
+      font-weight: 600;
+      transition: color 0.35s ease;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .nav-links a {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      padding: 8px 12px;
+      border-radius: 10px;
+      transition: all 0.2s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--text-primary);
+      background: rgba(255,255,255,0.05);
+    }
+
+    .btn-primary {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 13px 24px;
+      border-radius: 14px;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 0.92rem;
+      font-weight: 700;
+      box-shadow: 0 12px 34px var(--accent-glow);
+      overflow: hidden;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+                  background-color 0.4s ease,
+                  box-shadow 0.4s ease;
+    }
+
+    .btn-primary::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 20%, rgba(255,255,255,0.42) 50%, transparent 80%);
+      transform: translateX(-135%);
+      transition: transform 0.65s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+    }
+    .btn-primary:hover::after { transform: translateX(135%); }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 20px;
+      border-radius: 14px;
+      background: var(--bg-panel);
+      border: 1px solid var(--accent-border);
+      color: var(--text-primary);
+      font-size: 0.9rem;
+      font-weight: 600;
+      backdrop-filter: blur(12px);
+      transition: all 0.3s ease;
+    }
+
+    .btn-secondary:hover {
+      background: var(--accent-soft);
+      transform: translateY(-2px);
+    }
+
+    /* ============================================================
+       HERO — LIVE AI NICHE SWITCHER + 3D MORPHING NEURAL CORE
+    ============================================================ */
+    .hero {
+      padding: 36px 0 74px;
+    }
+
+    /* Prominent Interactive AI Niche Switcher HUD */
+    .niche-dock {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 16px;
+      border-radius: 18px;
+      background: var(--bg-panel);
+      border: 1px solid var(--accent-border);
+      backdrop-filter: blur(20px);
+      box-shadow: 0 14px 40px rgba(0,0,0,0.35), 0 0 40px var(--accent-glow);
+      margin-bottom: 34px;
+      transition: border-color 0.4s ease, box-shadow 0.4s ease;
+    }
+
+    .dock-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .dock-label strong { color: var(--text-primary); }
+
+    .niche-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .niche-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 15px;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+      background: rgba(255,255,255,0.03);
+      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .niche-tab:hover {
+      color: var(--text-primary);
+      border-color: var(--accent-border);
+      transform: translateY(-1px);
+    }
+
+    .niche-tab.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: transparent;
+      box-shadow: 0 6px 22px var(--accent-glow);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.02fr 0.98fr;
+      gap: 40px;
+      align-items: center;
+    }
+
+    .morph-fade {
+      transition: opacity 0.22s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .morph-fade.switching {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      margin-bottom: 20px;
+      transition: all 0.4s ease;
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 3.8vw, 3.25rem);
+      font-weight: 700;
+      line-height: 1.09;
+      letter-spacing: -0.03em;
+      margin-bottom: 20px;
+    }
+
+    .accent-grad {
+      background: linear-gradient(120deg, var(--accent) 0%, var(--accent-2) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-desc {
+      font-size: 1.04rem;
+      color: var(--text-secondary);
+      max-width: 540px;
+      margin-bottom: 28px;
+    }
+
+    .hero-ctas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .kpi-card {
+      padding: 15px 16px;
+      border-radius: var(--radius-md);
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      backdrop-filter: blur(16px);
+      transition: border-color 0.3s ease, transform 0.25s ease;
+    }
+
+    .kpi-card:hover {
+      border-color: var(--accent-border);
+      transform: translateY(-2px);
+    }
+
+    .kpi-val {
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 4px;
+      transition: color 0.4s ease;
+    }
+
+    .kpi-lbl {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+    }
+
+    /* Dedicated Unobstructed 3D Neural Core Stage */
+    .stage-wrapper {
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--accent-border);
+      background: var(--bg-panel);
+      box-shadow: 0 26px 70px rgba(0, 0, 0, 0.55), 0 0 70px var(--accent-glow);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.45s ease, box-shadow 0.45s ease;
+    }
+
+    .three-viewport {
+      position: relative;
+      height: 430px;
+      width: 100%;
+      background: radial-gradient(ellipse 80% 75% at 50% 50%, rgba(16, 42, 56, 0.55) 0%, rgba(5, 10, 14, 0.96) 75%);
+      overflow: hidden;
+    }
+
+    #neural-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+
+    #neural-canvas:active { cursor: grabbing; }
+
+    .hud-overlay-top {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .hud-chip {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(6, 12, 18, 0.78);
+      border: 1px solid var(--border-subtle);
+      backdrop-filter: blur(12px);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-primary);
+    }
+
+    .hud-telemetry-footer {
+      padding: 15px 20px;
+      border-top: 1px solid var(--border-subtle);
+      background: rgba(5, 10, 14, 0.82);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+    }
+
+    .hud-telemetry-footer strong { color: var(--accent); }
+
+    /* ============================================================
+       SECTIONS COMMON
+    ============================================================ */
+    section { padding: 74px 0; position: relative; z-index: 2; }
+
+    .section-head {
+      max-width: 720px;
+      margin-bottom: 38px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.55rem, 2.9vw, 2.35rem);
+      font-weight: 700;
+      line-height: 1.16;
+      letter-spacing: -0.03em;
+    }
+
+    .section-desc { font-size: 0.98rem; color: var(--text-secondary); }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* ============================================================
+       LIVE AI PERSONALIZATION GENERATOR ("ENTER YOUR BUSINESS")
+    ============================================================ */
+    .ai-lab-shell {
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--accent-border);
+      background: var(--bg-panel);
+      backdrop-filter: blur(22px);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.45), 0 0 50px var(--accent-glow);
+      padding: 32px;
+    }
+
+    .prompt-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .prompt-input {
+      width: 100%;
+      padding: 15px 18px;
+      border-radius: 14px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.96rem;
+      outline: none;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .prompt-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .quick-prompts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    .quick-chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border-subtle);
+      transition: all 0.2s ease;
+    }
+
+    .quick-chip:hover {
+      color: var(--accent);
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+    }
+
+    .preview-browser {
+      border-radius: 18px;
+      border: 1px solid var(--border-subtle);
+      background: #060c11;
+      overflow: hidden;
+    }
+
+    .browser-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 16px;
+      background: rgba(255,255,255,0.03);
+      border-bottom: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+    }
+
+    .browser-dots { display: flex; gap: 6px; }
+    .browser-dots span {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: rgba(255,255,255,0.18);
+    }
+    .browser-dots span:nth-child(1) { background: #ef4444; }
+    .browser-dots span:nth-child(2) { background: #f59e0b; }
+    .browser-dots span:nth-child(3) { background: #10b981; }
+
+    .preview-body {
+      padding: 28px;
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 24px;
+      align-items: center;
+      background: radial-gradient(circle at 85% 20%, var(--accent-glow), transparent 55%);
+    }
+
+    .preview-h {
+      font-family: var(--font-display);
+      font-size: clamp(1.25rem, 2.2vw, 1.7rem);
+      line-height: 1.2;
+      margin: 10px 0 12px;
+    }
+
+    .preview-p {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      margin-bottom: 18px;
+    }
+
+    .preview-meta-box {
+      padding: 18px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-size: 0.82rem;
+    }
+
+    .preview-meta-item span {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+
+    .preview-meta-item strong { color: var(--text-primary); }
+
+    /* ============================================================
+       ADAPTIVE DEMO CHAT + CRM PAYLOAD (SPLIT BENTO)
+    ============================================================ */
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 22px;
+    }
+
+    .glass-card {
+      position: relative;
+      padding: 26px;
+      border-radius: var(--radius-xl);
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      backdrop-filter: blur(20px);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+      overflow: hidden;
+      transition: border-color 0.3s ease;
+    }
+
+    .glass-card:hover { border-color: var(--accent-border); }
+
+    .chat-box {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin: 18px 0;
+      min-height: 225px;
+      max-height: 260px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .msg {
+      max-width: 86%;
+      padding: 11px 14px;
+      border-radius: 14px;
+      font-size: 0.86rem;
+      line-height: 1.5;
+      animation: msgIn 0.3s ease;
+    }
+
+    @keyframes msgIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .msg-user {
+      align-self: flex-end;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--text-primary);
+    }
+
+    .msg-ai {
+      align-self: flex-start;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+    }
+
+    .chat-prompts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .code-console {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 14px;
+      background: #04080c;
+      border: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      line-height: 1.65;
+      color: #a7f3d0;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .compare-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .c-row-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      margin-bottom: 6px;
+      color: var(--text-secondary);
+    }
+
+    .c-row-head strong { color: var(--text-primary); }
+
+    .c-track {
+      height: 10px;
+      border-radius: 99px;
+      background: rgba(255,255,255,0.06);
+      overflow: hidden;
+    }
+
+    .c-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1), background 0.4s ease;
+    }
+
+    /* ============================================================
+       INTERACTIVE ROI CALCULATOR
+    ============================================================ */
+    .roi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      padding: 34px;
+      border-radius: var(--radius-xl);
+      background: var(--bg-panel);
+      border: 1px solid var(--accent-border);
+      backdrop-filter: blur(22px);
+      box-shadow: 0 24px 65px rgba(0,0,0,0.45), 0 0 55px var(--accent-glow);
+    }
+
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .slider-item label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .slider-item label strong {
+      font-family: var(--font-mono);
+      color: var(--accent);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 7px;
+      border-radius: 99px;
+      background: rgba(255,255,255,0.1);
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+      box-shadow: 0 0 16px var(--accent-glow);
+      border: 2px solid #050a0e;
+    }
+
+    .roi-results {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      align-content: center;
+    }
+
+    .roi-box {
+      padding: 20px;
+      border-radius: var(--radius-lg);
+      background: rgba(5, 11, 16, 0.78);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .roi-box.highlight {
+      grid-column: span 2;
+      background: linear-gradient(135deg, var(--accent-soft), rgba(5, 11, 16, 0.9));
+      border-color: var(--accent-border);
+    }
+
+    .roi-box span {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .roi-num {
+      font-family: var(--font-display);
+      font-size: clamp(1.35rem, 2.3vw, 1.95rem);
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .roi-box.highlight .roi-num { color: var(--accent); }
+
+    /* ============================================================
+       CTA / LAUNCH BRIEF
+    ============================================================ */
+    .cta-panel {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+      padding: 36px;
+      border-radius: var(--radius-xl);
+      background: linear-gradient(150deg, var(--accent-soft), var(--bg-panel) 50%);
+      border: 1px solid var(--accent-border);
+      backdrop-filter: blur(22px);
+    }
+
+    .form-stack { display: flex; flex-direction: column; gap: 14px; }
+
+    .form-stack input {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .form-stack input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    footer {
+      padding: 34px 0 46px;
+      border-top: 1px solid var(--border-subtle);
+      margin-top: 24px;
+      position: relative;
+      z-index: 2;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 120;
+      padding: 14px 18px;
+      border-radius: 14px;
+      background: var(--bg-panel-solid);
+      border: 1px solid var(--accent);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      transform: translateY(120px);
+      opacity: 0;
+      transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    @media (max-width: 1024px) {
+      .hero-grid, .split-grid, .roi-grid, .cta-panel, .preview-body { grid-template-columns: 1fr; }
+      .nav-links, .utm-bar { display: none; }
+    }
+
+    @media (max-width: 640px) {
+      .kpi-grid, .roi-results, .prompt-row { grid-template-columns: 1fr; }
+      .roi-box.highlight { grid-column: span 1; }
+      .three-viewport { height: 340px; }
+      .ai-lab-shell, .roi-grid, .cta-panel { padding: 22px 18px; }
+    }
+  </style>
+</head>
+<body>
+<div role="note" style="position:sticky;top:0;z-index:2147483647;padding:12px 18px;background:#102239;color:#fff;text-align:center;font:14px/1.5 system-ui,sans-serif">Демонстрационный проект для портфолио. Все показатели, цены и сценарии — примеры. Заявки не отправляются; не вводите реальные персональные данные.</div>
+<script>document.addEventListener('submit',function(event){event.preventDefault();event.stopImmediatePropagation();alert('Это демоверсия: заявки не отправляются.');},true);</script>
+  <div class="spatial-grid" aria-hidden="true"></div>
+  <div class="glow-orb glow-orb-1" aria-hidden="true"></div>
+  <div class="glow-orb glow-orb-2" aria-hidden="true"></div>
+
+  <!-- ================= NAVBAR ================= -->
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a href="#" class="brand">
+        <span class="brand-mark" aria-hidden="true">✦</span>
+        <span>SYNAPSE // AI</span>
+      </a>
+
+      <div class="utm-bar" title="Текущий контекст AI-персонализации">
+        <span class="utm-dot"></span>
+        <span>synapse-ai.ru/<span class="utm-code" id="utmDisplay">?utm_niche=horeca</span></span>
+      </div>
+
+      <nav class="nav-links" aria-label="Навигация">
+        <a href="#ai-lab">Тест ниши</a>
+        <a href="#dialogue">AI-диалог</a>
+        <a href="#roi">Калькулятор ROI</a>
+      </nav>
+
+      <a href="#launch" class="btn-primary" style="padding:10px 18px;font-size:0.84rem;">Запустить демо</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- ================= HERO ================= -->
+    <section class="hero">
+      <div class="container">
+        <!-- LIVE ADAPTIVE NICHE DOCK -->
+        <div class="niche-dock">
+          <div class="dock-label">
+            <span class="utm-dot"></span>
+            <span><strong>AI-персонализация в реальном времени:</strong> кликните на нишу, чтобы перестроить сайт</span>
+          </div>
+          <div class="niche-tabs" id="nicheTabs" role="tablist" aria-label="Выбор бизнес-ниши">
+            <button type="button" class="niche-tab active" data-niche="horeca" role="tab" aria-selected="true">HoReCa и доставка</button>
+            <button type="button" class="niche-tab" data-niche="ecom" role="tab" aria-selected="false">E-commerce</button>
+            <button type="button" class="niche-tab" data-niche="b2b" role="tab" aria-selected="false">B2B и услуги</button>
+            <button type="button" class="niche-tab" data-niche="expert" role="tab" aria-selected="false">Онлайн-школы</button>
+          </div>
+        </div>
+
+        <div class="hero-grid">
+          <div class="morph-fade" id="heroCopy">
+            <div class="hero-eyebrow" id="heroEyebrow">AI-МУЛЬТИЛЕНДИНГ · СЦЕНАРИЙ HORECA</div>
+            <h1 class="hero-title" id="heroTitle">
+              Превращаем гостей с рекламы в <span class="accent-grad">заказы и брони</span> без потерь
+            </h1>
+            <p class="hero-desc" id="heroDesc">
+              Сайт сам распознаёт запрос гостя из Яндекс Директа или Telegram, подставляет релевантное меню, запускает AI-консультанта и передаёт заказ прямо в iiko или CRM.
+            </p>
+
+            <div class="hero-ctas">
+              <a href="#launch" class="btn-primary" id="heroPrimaryCta">
+                <span>Собрать AI-лендинг для ресторана</span>
+                <span aria-hidden="true">→</span>
+              </a>
+              <a href="#ai-lab" class="btn-secondary">
+                <span>Ввести свой бизнес</span>
+              </a>
+            </div>
+
+            <div class="kpi-grid" id="heroKpis">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <!-- DEDICATED 3D MORPHING NEURAL CORE STAGE (NO OVERLAP) -->
+          <div class="stage-wrapper">
+            <div class="three-viewport" id="threeViewport">
+              <canvas id="neural-canvas" aria-label="Интерактивное 3D AI-ядро персонализации"></canvas>
+              <div class="hud-overlay-top">
+                <span class="hud-chip"><span class="utm-dot"></span><span id="hudModeLabel">CORE // HORECA_ENGINE</span></span>
+                <span class="hud-chip" id="hudLatency">MORPH: 0.38s</span>
+              </div>
+            </div>
+            <div class="hud-telemetry-footer">
+              <span>Активный сегмент: <strong id="hudSegment">Кафе, рестораны, доставка</strong></span>
+              <span>Прирост конверсии: <strong id="hudLift">+42% к заявкам</strong></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= LIVE AI PERSONALIZATION LAB ================= -->
+    <section id="ai-lab">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">Живой X-Ray мультилендинга</span>
+          <h2 class="section-title">Введите любой бизнес — AI перепишет оффер за долю секунды</h2>
+          <p class="section-desc">
+            Так ваш будущий сайт реагирует на разные ключевые слова из рекламы: каждый посетитель видит точное попадание в свою задачу.
+          </p>
+        </div>
+
+        <div class="ai-lab-shell reveal">
+          <div class="prompt-row">
+            <input type="text" class="prompt-input" id="customBusinessInput" placeholder="Например: Барбершоп в Москве, Автосервис, Стоматология, Ремонт квартир..." />
+            <button type="button" class="btn-primary" id="generateOfferBtn">Персонализировать ✦</button>
+          </div>
+
+          <div class="quick-prompts" id="quickPrompts">
+            <button type="button" class="quick-chip" data-q="Барбершоп в центре Москвы">Барбершоп в Москве</button>
+            <button type="button" class="quick-chip" data-q="Автосервис и шиномонтаж">Автосервис / Шиномонтаж</button>
+            <button type="button" class="quick-chip" data-q="Юридическая практика по банкротству">Юридические услуги</button>
+            <button type="button" class="quick-chip" data-q="Стоматология и имплантация">Стоматология</button>
+            <button type="button" class="quick-chip" data-q="Студия дизайна интерьеров">Дизайн интерьеров</button>
+          </div>
+
+          <div class="preview-browser">
+            <div class="browser-bar">
+              <div class="browser-dots"><span></span><span></span><span></span></div>
+              <span id="previewUrl">https://your-business.ru/?utm_term=barbershop_msk</span>
+              <span style="color:var(--accent)">AI-MATCH 99%</span>
+            </div>
+            <div class="preview-body">
+              <div>
+                <span class="eyebrow" id="previewTag">ДИНАМИЧЕСКИЙ ПЕРВЫЙ ЭКРАН</span>
+                <h3 class="preview-h" id="previewHeadline">Запись в барбершоп за 20 секунд в Telegram + скидка 15% на первый визит</h3>
+                <p class="preview-p" id="previewSub">Интерактивный выбор мастера и свободного окна прямо на странице или в Telegram Mini App — с автоматическим напоминанием за 2 часа до стрижки.</p>
+                <a href="#launch" class="btn-primary" id="previewCta" style="padding:11px 20px;font-size:0.86rem;">Записаться к мастеру →</a>
+              </div>
+
+              <div class="preview-meta-box">
+                <div class="preview-meta-item">
+                  <span>Подставленный лид-магнит</span>
+                  <strong id="previewMagnet">Промокод −15% в Telegram-боте</strong>
+                </div>
+                <div class="preview-meta-item">
+                  <span>Интеграция в фоне</span>
+                  <strong id="previewIntegration">YCLIENTS + Telegram Bot напоминания</strong>
+                </div>
+                <div class="preview-meta-item">
+                  <span>Прогноз конверсии</span>
+                  <strong id="previewConv" style="color:var(--accent)">7.4% (вместо 2.9% на обычном сайте)</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ADAPTIVE AI DIALOGUE + CONVERSION LIFT ================= -->
+    <section id="dialogue">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">Встроенный AI-менеджер + CRM</span>
+          <h2 class="section-title">Отвечает за 2 секунды, квалифицирует лид и отправляет JSON в CRM</h2>
+          <p class="section-desc">
+            Сценарий диалога автоматически меняется при переключении ниши наверху. Нажмите на вопрос клиента, чтобы увидеть ответ ИИ и структуру данных.
+          </p>
+        </div>
+
+        <div class="split-grid reveal">
+          <div class="glass-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong style="font-family:var(--font-display);font-size:1rem;">AI-консультант на сайте</strong>
+              <span class="hud-chip" style="position:static;"><span class="utm-dot"></span><span id="chatNicheBadge">HoReCa Bot</span></span>
+            </div>
+
+            <div class="chat-box" id="chatBox"></div>
+
+            <div class="chat-prompts" id="chatPrompts"></div>
+          </div>
+
+          <div class="glass-card">
+            <strong style="font-family:var(--font-display);font-size:1rem;">Лид-карточка → CRM / Telegram</strong>
+            <p style="font-size:0.86rem;color:var(--text-secondary);margin-top:6px;">
+              Менеджер получает не «сырой номер телефона», а готовый контекст сделки, бюджет и горячий статус.
+            </p>
+            <div class="code-console" id="crmPayload"></div>
+
+            <div class="compare-bars">
+              <div>
+                <div class="c-row-head"><span>Обычный статичный лендинг</span><strong>2.4% CR</strong></div>
+                <div class="c-track"><div class="c-fill" style="width:34%;background:rgba(255,255,255,0.22)"></div></div>
+              </div>
+              <div>
+                <div class="c-row-head"><span>AI-мультилендинг SYNAPSE</span><strong id="compareTargetCr" style="color:var(--accent)">6.8% CR</strong></div>
+                <div class="c-track"><div class="c-fill" id="compareFill" style="width:86%;background:linear-gradient(90deg,var(--accent),var(--accent-2))"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= INTERACTIVE ROI CALCULATOR ================= -->
+    <section id="roi">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">Экономика внедрения</span>
+          <h2 class="section-title">Рассчитайте дополнительную выручку от AI-персонализации</h2>
+          <p class="section-desc">
+            Подвигайте ползунки под ваши текущие цифры — калькулятор покажет прирост заявок без увеличения рекламного бюджета.
+          </p>
+        </div>
+
+        <div class="roi-grid reveal">
+          <div class="slider-group">
+            <div class="slider-item">
+              <label for="sTraffic"><span>Трафик на сайт в месяц</span><strong id="vTraffic">3 500 визитов</strong></label>
+              <input type="range" id="sTraffic" min="500" max="30000" step="250" value="3500" />
+            </div>
+
+            <div class="slider-item">
+              <label for="sCheck"><span>Средний чек сделки</span><strong id="vCheck">4 500 ₽</strong></label>
+              <input type="range" id="sCheck" min="1000" max="150000" step="500" value="4500" />
+            </div>
+
+            <div class="slider-item">
+              <label for="sCr"><span>Текущая конверсия сайта</span><strong id="vCr">2.5%</strong></label>
+              <input type="range" id="sCr" min="0.8" max="8.0" step="0.1" value="2.5" />
+            </div>
+
+            <p style="font-size:0.8rem;color:var(--text-muted);">
+              * Расчёт строится на консервативном росте конверсии ×1.45 за счёт релевантных UTM-заголовков, AI-чата и мгновенного захвата в Telegram.
+            </p>
+          </div>
+
+          <div class="roi-results">
+            <div class="roi-box highlight">
+              <span>Дополнительная выручка в месяц</span>
+              <div class="roi-num" id="resExtra">+177 188 ₽</div>
+            </div>
+            <div class="roi-box">
+              <span>Новых заявок в месяц</span>
+              <div class="roi-num" id="resLeads">+39</div>
+            </div>
+            <div class="roi-box">
+              <span>Окупаемость разработки</span>
+              <div class="roi-num" id="resPayback">6 дней</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= LAUNCH BRIEF CTA ================= -->
+    <section id="launch">
+      <div class="container">
+        <div class="cta-panel reveal">
+          <div>
+            <span class="eyebrow">Запуск под ключ за 5–7 дней</span>
+            <h2 class="section-title" style="margin:8px 0 14px;">Хотите такой же умный мультилендинг для своего бизнеса?</h2>
+            <p class="section-desc" style="margin-bottom:20px;">
+              Соберу прототип под ваши рекламные кампании, подключу AI-консультанта, Telegram-бота и передачу заявок в CRM. Работаю по договору (ИП).
+            </p>
+            <div class="kpi-grid" style="max-width:440px;">
+              <div class="kpi-card">
+                <div class="kpi-val">5–7 дн</div>
+                <div class="kpi-lbl">Срок запуска</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-val">95+</div>
+                <div class="kpi-lbl">PageSpeed</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-val">24/7</div>
+                <div class="kpi-lbl">AI-захват</div>
+              </div>
+            </div>
+          </div>
+
+          <form class="form-stack" id="briefForm" novalidate>
+            <input type="text" id="bName" placeholder="Ваше имя *" required />
+            <input type="text" id="bNiche" placeholder="Ваша ниша или ссылка на текущий сайт" />
+            <input type="text" id="bContact" placeholder="Telegram (@username) или телефон *" required />
+            <button type="submit" class="btn-primary" style="width:100%;padding:16px;">
+              <span>Получить бесплатный прототип ✦</span>
+            </button>
+            <span style="font-size:0.76rem;color:var(--text-muted);text-align:center;">
+              Отвечу за 5–10 минут, разберу задачу и покажу 2 концепции адаптации
+            </span>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-inner">
+        <div class="brand" style="font-size:0.95rem;">
+          <span class="brand-mark" style="width:26px;height:26px;font-size:0.75rem;">✦</span>
+          <span>SYNAPSE // AI Multilanding Demo</span>
+        </div>
+        <span>Интерактивный демо-кейс · Three.js + Adaptive AI HUD · 2026</span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span style="color:var(--accent)">✦</span>
+    <span id="toastText">Готово</span>
+  </div>
+
+  <script>
+    /* ============================================================
+       1. NICHE CONFIGURATION MATRIX (CONTENT, 3D, CHAT, ROI)
+    ============================================================ */
+    const NICHES = {
+      horeca: {
+        utm: '?utm_niche=horeca',
+        eyebrow: 'AI-МУЛЬТИЛЕНДИНГ · СЦЕНАРИЙ HORECA',
+        titleHtml: 'Превращаем гостей с рекламы в <span class="accent-grad">заказы и брони</span> без потерь',
+        desc: 'Сайт сам распознаёт запрос гостя из Яндекс Директа или Telegram, подставляет релевантное меню, запускает AI-консультанта и передаёт заказ прямо в iiko или CRM.',
+        cta: 'Собрать AI-лендинг для ресторана',
+        hudMode: 'CORE // HORECA_ENGINE',
+        segment: 'Кафе, рестораны, доставка',
+        lift: '+42% к повторным заказам',
+        compareCr: '6.8% CR',
+        compareWidth: '86%',
+        kpis: [
+          { val: '+38%', lbl: 'К среднему чеку через AI-допродажи' },
+          { val: '0% ком.', lbl: 'Прямая доставка без агрегаторов' },
+          { val: '18 сек', lbl: 'Оформление заказа в Telegram' }
+        ],
+        three: {
+          primary: 0x10b981,
+          secondary: 0xf59e0b,
+          badges: ['+38% ЧЕК', 'iiko API', 'Меню в TG', 'Бронь 24/7']
+        },
+        chatBadge: 'HoReCa AI-хостес',
+        chatInitial: 'Здравствуйте! Я AI-хостес ресторана. Подберу столик, соберу сет на компанию или оформлю доставку за 40 минут.',
+        prompts: [
+          { q: 'Нужен стол на 6 человек в пятницу в 19:00', a: 'Свободен угловой диван у панорамного окна на 19:00! Забронировать на ваше имя и прислать предзаказ закусок со скидкой 10%?', payload: { niche: 'HoReCa', intent: 'table_booking', guests: 6, slot: 'Пт 19:00', crm: 'iiko / Reserve', hot_score: 94 } },
+          { q: 'Что посоветуете на компанию из 4 человек?', a: 'Рекомендую «Гриль-сет №2» (2,1 кг) + 4 домашних лимонада за 4 890 ₽ — экономия 950 ₽. Оформить доставку напрямую без комиссии агрегаторов?', payload: { niche: 'HoReCa', intent: 'delivery_upsell', avg_check: 4890, source: 'utm_niche=horeca', hot_score: 89 } }
+        ],
+        roi: { traffic: 3500, check: 4500, cr: 2.5 }
+      },
+      ecom: {
+        utm: '?utm_niche=ecom',
+        eyebrow: 'AI-МУЛЬТИЛЕНДИНГ · СЦЕНАРИЙ E-COMMERCE',
+        titleHtml: 'Умная витрина, которая <span class="accent-grad">подбирает товар</span> под каждого гостя',
+        desc: 'Динамический первый экран подстраивается под категорию из рекламы, AI-стилист помогает с размером и цветом, а брошенные корзины возвращаются через Telegram.',
+        cta: 'Увеличить продажи магазина',
+        hudMode: 'CORE // ECOM_CONVERSION',
+        segment: 'Бренды одежды, гаджеты, D2C',
+        lift: '+51% к выкупу заказов',
+        compareCr: '7.4% CR',
+        compareWidth: '92%',
+        kpis: [
+          { val: '×1.6', lbl: 'Рост конверсии из клика в корзину' },
+          { val: '−34%', lbl: 'Снижение возвратов по размеру' },
+          { val: '+27%', lbl: 'Возврат брошенных корзин в TG' }
+        ],
+        three: {
+          primary: 0x22d3ee,
+          secondary: 0x34d399,
+          badges: ['CR 7.4%', 'AI-стилист', 'Оплата 1 клик', 'WB / D2C']
+        },
+        chatBadge: 'E-com AI-стилист',
+        chatInitial: 'Привет! Подскажу точный размер по вашим параметрам, сравню модели и проверю наличие с быстрой доставкой.',
+        prompts: [
+          { q: 'Подойдёт ли худи M на рост 180 и вес 76?', a: 'На 180/76 размер M сядет как аккуратный оверсайз (длина по спинке 71 см). Осталось 3 шт. в цвете графит — отложить для вас со скидкой 10%?', payload: { niche: 'E-commerce', intent: 'size_match', recommended_size: 'M', sku: 'HD-402-GR', hot_score: 96 } },
+          { q: 'Когда приедет доставка в Краснодар?', a: 'СДЭК привезёт за 2 дня, при заказе от 5 000 ₽ доставка бесплатна. Оформить в 1 клик через Telegram?', payload: { niche: 'E-commerce', intent: 'shipping_check', city: 'Краснодар', eta_days: 2, hot_score: 88 } }
+        ],
+        roi: { traffic: 8500, check: 6800, cr: 2.2 }
+      },
+      b2b: {
+        utm: '?utm_niche=b2b',
+        eyebrow: 'AI-МУЛЬТИЛЕНДИНГ · СЦЕНАРИЙ B2B & УСЛУГИ',
+        titleHtml: 'Квалифицируем B2B-лиды и <span class="accent-grad">назначаем созвоны</span> на автопилоте',
+        desc: 'Под каждое направление бизнеса лендинг показывает профильные кейсы, считает смету в интерактиве и передаёт в amoCRM или Битрикс24 только целевых клиентов с бюджетом.',
+        cta: 'Настроить поток B2B-заявок',
+        hudMode: 'CORE // B2B_PIPELINE',
+        segment: 'Агентства, производство, SaaS, юристы',
+        lift: '+47% к целевым встречам',
+        compareCr: '5.9% CR',
+        compareWidth: '81%',
+        kpis: [
+          { val: '2.4×', lbl: 'Снижение стоимости целевого лида' },
+          { val: '100%', lbl: 'Заполнение полей в amoCRM' },
+          { val: '24/7', lbl: 'Мгновенный расчёт КП сметы' }
+        ],
+        three: {
+          primary: 0x38bdf8,
+          secondary: 0xa78bfa,
+          badges: ['amoCRM Sync', 'LTV ×2.4', 'КП за 30с', 'B2B Scorer']
+        },
+        chatBadge: 'B2B Pre-sale AI',
+        chatInitial: 'Добрый день! Отвечу по срокам, договору с юрлицом и за 3 вопроса соберу предварительный расчёт проекта.',
+        prompts: [
+          { q: 'Работаете по договору с ООО и НДС?', a: 'Да, работаем официально по договору с закрывающими актами (ЭДО / Диадок). Подскажите масштаб задачи — подготовлю 2 варианта сметы за 15 минут.', payload: { niche: 'B2B', intent: 'enterprise_contract', legal: 'ЭДО / Договор', stage: 'Qualification', hot_score: 92 } },
+          { q: 'Сколько займёт внедрение под ключ?', a: 'Базовый запуск — 5–7 рабочих дней, интеграция с CRM и телефонией — до 12 дней. Удобно созвониться завтра в 11:00 на 15 минут?', payload: { niche: 'B2B', intent: 'demo_call_request', timeline_days: 7, crm: 'Bitrix24 / amoCRM', hot_score: 95 } }
+        ],
+        roi: { traffic: 2200, check: 65000, cr: 1.8 }
+      },
+      expert: {
+        utm: '?utm_niche=expert',
+        eyebrow: 'AI-МУЛЬТИЛЕНДИНГ · ОНЛАЙН-ШКОЛЫ И ЭКСПЕРТЫ',
+        titleHtml: 'Умная автоворонка, которая <span class="accent-grad">доводит до оплаты</span> без спама',
+        desc: 'Лендинг адаптирует программу курса под уровень ученика (новичок / профи), выдаёт персональный лид-магнит в Telegram и мягко догревает до записи на флагман.',
+        cta: 'Собрать воронку для запуска',
+        hudMode: 'CORE // EDTECH_FUNNEL',
+        segment: 'Онлайн-школы, наставники, EdTech',
+        lift: '+63% к доходимости',
+        compareCr: '9.1% CR',
+        compareWidth: '95%',
+        kpis: [
+          { val: '84%', lbl: 'Открываемость писем в Telegram' },
+          { val: '+63%', lbl: 'Рост конверсии в диагностику' },
+          { val: '1 клик', lbl: 'Оплата картой или рассрочкой' }
+        ],
+        three: {
+          primary: 0xfacc15,
+          secondary: 0x2dd4bf,
+          badges: ['Open 84%', 'Лид-магнит', 'Telegram Stars', 'CR 9.1%']
+        },
+        chatBadge: 'EdTech AI-куратор',
+        chatInitial: 'Привет! Помогу подобрать трек обучения под твой текущий уровень и открою бесплатный пробный урок.',
+        prompts: [
+          { q: 'Подойдёт ли программа, если я совсем с нуля?', a: 'Да! Первые 2 недели — пошаговый модуль «Фундамент» с разбором каждого шага и поддержкой куратора. Прислать бесплатный урок №1 в Telegram?', payload: { niche: 'EdTech', intent: 'beginner_track', lead_magnet: 'Lesson_01_TG', conversion_prob: '89%', hot_score: 91 } },
+          { q: 'Есть ли рассрочка на 6 месяцев?', a: 'Да, доступна беспроцентная рассрочка от 4 900 ₽/мес без первого взноса. Забронировать место на ближайший поток?', payload: { niche: 'EdTech', intent: 'installment_checkout', monthly_rub: 4900, hot_score: 97 } }
+        ],
+        roi: { traffic: 4500, check: 29000, cr: 3.1 }
+      }
+    };
+
+    let currentNiche = 'horeca';
+
+    /* ============================================================
+       2. THREE.JS 3D MORPHING NEURAL CORE + TELEMETRY NODES
+    ============================================================ */
+    let morphThreeScene = () => {};
+
+    function createHudBadgeTexture(text, hexColor) {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 84;
+      const ctx = c.getContext('2d');
+      const colStr = '#' + hexColor.toString(16).padStart(6, '0');
+
+      function rr(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+
+      ctx.save();
+      ctx.shadowColor = colStr;
+      ctx.shadowBlur = 16;
+      rr(12, 12, 232, 60, 18);
+      ctx.fillStyle = 'rgba(7, 15, 22, 0.92)';
+      ctx.fill();
+      ctx.restore();
+
+      rr(12, 12, 232, 60, 18);
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = colStr;
+      ctx.stroke();
+
+      // Status dot
+      ctx.beginPath();
+      ctx.arc(38, 42, 7, 0, Math.PI * 2);
+      ctx.fillStyle = colStr;
+      ctx.fill();
+
+      // Label text
+      ctx.fillStyle = '#f4f9fc';
+      ctx.font = '700 22px JetBrains Mono, Inter, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, 58, 43);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.anisotropy = 4;
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    (function initNeuralCore3D() {
+      const canvas = document.getElementById('neural-canvas');
+      const viewport = document.getElementById('threeViewport');
+      if (!canvas || !viewport || typeof THREE === 'undefined') return;
+
+      let renderer;
+      try {
+        renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
+      } catch (e) { return; }
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
+      camera.position.set(0, 0.25, 7.6);
+
+      // Lights
+      const ambient = new THREE.AmbientLight(0xffffff, 0.7);
+      scene.add(ambient);
+
+      const keyLight = new THREE.PointLight(0x10b981, 3.6, 18);
+      keyLight.position.set(4, 5, 6);
+      scene.add(keyLight);
+
+      const fillLight = new THREE.PointLight(0xf59e0b, 2.5, 16);
+      fillLight.position.set(-5, -3, 4);
+      scene.add(fillLight);
+
+      const root = new THREE.Group();
+      scene.add(root);
+
+      // 1. Sculpted Core Crystal (Morphing Vertex Icosahedron)
+      const coreGeo = new THREE.IcosahedronGeometry(1.52, 2);
+      const basePositions = new Float32Array(coreGeo.attributes.position.array);
+      const coreMat = new THREE.MeshStandardMaterial({
+        color: 0x0b1f29,
+        emissive: 0x10b981,
+        emissiveIntensity: 0.35,
+        roughness: 0.22,
+        metalness: 0.78,
+        flatShading: true
+      });
+      const coreMesh = new THREE.Mesh(coreGeo, coreMat);
+      root.add(coreMesh);
+
+      // 2. Outer Luminous Wireframe Lattice
+      const wireGeo = new THREE.IcosahedronGeometry(1.74, 1);
+      const wireMat = new THREE.MeshBasicMaterial({
+        color: 0x10b981,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.38
+      });
+      const wireMesh = new THREE.Mesh(wireGeo, wireMat);
+      root.add(wireMesh);
+
+      // 3. Dual Gyroscope Energy Rings
+      const ringGeo1 = new THREE.TorusGeometry(2.38, 0.022, 16, 120);
+      const ringMat1 = new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.72 });
+      const ring1 = new THREE.Mesh(ringGeo1, ringMat1);
+      ring1.rotation.x = Math.PI * 0.38;
+      root.add(ring1);
+
+      const ringGeo2 = new THREE.TorusGeometry(2.75, 0.016, 16, 120);
+      const ringMat2 = new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.52 });
+      const ring2 = new THREE.Mesh(ringGeo2, ringMat2);
+      ring2.rotation.x = -Math.PI * 0.32;
+      ring2.rotation.y = Math.PI * 0.25;
+      root.add(ring2);
+
+      // 4. Synaptic Cloud Particles
+      const pCount = 140;
+      const pPos = new Float32Array(pCount * 3);
+      for (let i = 0; i < pCount; i++) {
+        const r = 2.05 + Math.random() * 1.45;
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.acos(2 * Math.random() - 1);
+        pPos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+        pPos[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
+        pPos[i * 3 + 2] = r * Math.cos(phi);
+      }
+      const pGeo = new THREE.BufferGeometry();
+      pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+      const pMat = new THREE.PointsMaterial({ color: 0x10b981, size: 0.075, transparent: true, opacity: 0.85 });
+      const cloud = new THREE.Points(pGeo, pMat);
+      root.add(cloud);
+
+      // 5. Floating Holographic Niche Telemetry Sprites (4 crisp orbital callouts)
+      const badgeSprites = [];
+      const badgeOrbits = [
+        { rx: 2.85, ry: 1.45, phase: 0.3 },
+        { rx: 2.95, ry: 1.65, phase: 1.85 },
+        { rx: 2.75, ry: 1.35, phase: 3.45 },
+        { rx: 2.90, ry: 1.55, phase: 5.0 }
+      ];
+
+      for (let i = 0; i < 4; i++) {
+        const mat = new THREE.SpriteMaterial({ transparent: true, opacity: 0.96, depthTest: false });
+        const sp = new THREE.Sprite(mat);
+        sp.scale.set(1.62, 0.53, 1);
+        root.add(sp);
+        badgeSprites.push({ sprite: sp, orbit: badgeOrbits[i] });
+      }
+
+      // Morph State
+      let targetPrimary = new THREE.Color(0x10b981);
+      let targetSecondary = new THREE.Color(0xf59e0b);
+      let morphImpulse = 0;
+
+      morphThreeScene = (cfg) => {
+        targetPrimary.setHex(cfg.primary);
+        targetSecondary.setHex(cfg.secondary);
+        morphImpulse = 1.0;
+
+        badgeSprites.forEach((b, idx) => {
+          const oldMap = b.sprite.material.map;
+          const col = idx % 2 === 0 ? cfg.primary : cfg.secondary;
+          b.sprite.material.map = createHudBadgeTexture(cfg.badges[idx] || 'AI-CORE', col);
+          b.sprite.material.needsUpdate = true;
+          if (oldMap) oldMap.dispose();
+        });
+      };
+
+      morphThreeScene(NICHES[currentNiche].three);
+
+      function resize() {
+        const w = viewport.clientWidth;
+        const h = viewport.clientHeight;
+        if (!w || !h) return;
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      // Mouse parallax
+      let mx = 0, my = 0;
+      viewport.addEventListener('mousemove', (e) => {
+        const r = viewport.getBoundingClientRect();
+        mx = ((e.clientX - r.left) / r.width - 0.5) * 0.65;
+        my = ((e.clientY - r.top) / r.height - 0.5) * 0.45;
+      });
+      viewport.addEventListener('mouseleave', () => { mx = 0; my = 0; });
+
+      const clock = new THREE.Clock();
+      function animate() {
+        requestAnimationFrame(animate);
+        const dt = Math.min(clock.getDelta(), 0.05);
+        const t = clock.getElapsedTime();
+
+        // Smooth color interpolation
+        coreMat.emissive.lerp(targetPrimary, 0.08);
+        wireMat.color.lerp(targetPrimary, 0.08);
+        ringMat1.color.lerp(targetPrimary, 0.08);
+        ringMat2.color.lerp(targetSecondary, 0.08);
+        pMat.color.lerp(targetPrimary, 0.08);
+        keyLight.color.lerp(targetPrimary, 0.08);
+        fillLight.color.lerp(targetSecondary, 0.08);
+
+        // Morph impulse decay & organic vertex breathing
+        morphImpulse = Math.max(0, morphImpulse - dt * 1.65);
+        const pos = coreGeo.attributes.position;
+        const amp = 0.065 + morphImpulse * 0.22;
+        for (let i = 0; i < pos.count; i++) {
+          const bx = basePositions[i * 3];
+          const by = basePositions[i * 3 + 1];
+          const bz = basePositions[i * 3 + 2];
+          const wave = Math.sin(bx * 2.4 + t * 2.3) * Math.cos(by * 2.4 + t * 1.9) * Math.sin(bz * 2.2 - t * 1.7);
+          const scale = 1 + wave * amp;
+          pos.setXYZ(i, bx * scale, by * scale, bz * scale);
+        }
+        pos.needsUpdate = true;
+        coreGeo.computeVertexNormals();
+
+        // Rotations + parallax
+        const speedBoost = 1 + morphImpulse * 4.5;
+        coreMesh.rotation.y += dt * 0.28 * speedBoost;
+        coreMesh.rotation.x += dt * 0.14 * speedBoost;
+        wireMesh.rotation.y -= dt * 0.18 * speedBoost;
+        wireMesh.rotation.z += dt * 0.1 * speedBoost;
+
+        ring1.rotation.z += dt * 0.35 * speedBoost;
+        ring2.rotation.z -= dt * 0.26 * speedBoost;
+        cloud.rotation.y += dt * 0.09 * speedBoost;
+
+        root.rotation.y += (mx - root.rotation.y) * 0.06;
+        root.rotation.x += (my - root.rotation.x) * 0.06;
+
+        // Orbit floating telemetry cards gently in front/around the core
+        badgeSprites.forEach((b, idx) => {
+          const a = b.orbit.phase + t * 0.24;
+          const x = Math.cos(a) * b.orbit.rx;
+          const y = Math.sin(a * 1.2 + idx) * b.orbit.ry;
+          const z = Math.sin(a) * 1.25 + 0.55;
+          b.sprite.position.set(x, y, z);
+          const depthScale = 0.88 + (z + 1.25) * 0.1;
+          b.sprite.scale.set(1.58 * depthScale, 0.52 * depthScale, 1);
+        });
+
+        renderer.render(scene, camera);
+      }
+      animate();
+    })();
+
+    /* ============================================================
+       3. NICHE SWITCHING ENGINE
+    ============================================================ */
+    const heroCopy = document.getElementById('heroCopy');
+    const utmDisplay = document.getElementById('utmDisplay');
+    const heroEyebrow = document.getElementById('heroEyebrow');
+    const heroTitle = document.getElementById('heroTitle');
+    const heroDesc = document.getElementById('heroDesc');
+    const heroPrimaryCta = document.getElementById('heroPrimaryCta');
+    const heroKpis = document.getElementById('heroKpis');
+    const hudModeLabel = document.getElementById('hudModeLabel');
+    const hudSegment = document.getElementById('hudSegment');
+    const hudLift = document.getElementById('hudLift');
+    const hudLatency = document.getElementById('hudLatency');
+    const compareTargetCr = document.getElementById('compareTargetCr');
+    const compareFill = document.getElementById('compareFill');
+
+    // Chat elements
+    const chatBox = document.getElementById('chatBox');
+    const chatPrompts = document.getElementById('chatPrompts');
+    const chatNicheBadge = document.getElementById('chatNicheBadge');
+    const crmPayload = document.getElementById('crmPayload');
+
+    // ROI elements
+    const sTraffic = document.getElementById('sTraffic');
+    const sCheck = document.getElementById('sCheck');
+    const sCr = document.getElementById('sCr');
+
+    function formatRub(val) {
+      return Math.round(val).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₽';
+    }
+
+    function recalcRoi() {
+      const traffic = Number(sTraffic.value);
+      const check = Number(sCheck.value);
+      const cr = Number(sCr.value);
+
+      document.getElementById('vTraffic').textContent = traffic.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' визитов';
+      document.getElementById('vCheck').textContent = formatRub(check);
+      document.getElementById('vCr').textContent = cr.toFixed(1) + '%';
+
+      const baseLeads = traffic * (cr / 100);
+      const newLeads = baseLeads * 1.45;
+      const extraLeads = Math.max(1, Math.round(newLeads - baseLeads));
+      const extraRev = extraLeads * check;
+      const devCost = 35000;
+      const paybackDays = Math.max(2, Math.min(90, Math.round((devCost / Math.max(1, extraRev)) * 30)));
+
+      document.getElementById('resExtra').textContent = '+' + formatRub(extraRev);
+      document.getElementById('resLeads').textContent = '+' + extraLeads;
+      document.getElementById('resPayback').textContent = paybackDays + ' дн.';
+    }
+
+    [sTraffic, sCheck, sCr].forEach(el => el.addEventListener('input', recalcRoi));
+
+    function renderChatForNiche(niche) {
+      chatNicheBadge.textContent = niche.chatBadge;
+      chatBox.innerHTML = `<div class="msg msg-ai">${niche.chatInitial}</div>`;
+      crmPayload.textContent = JSON.stringify({
+        status: 'listening_visitor',
+        utm_source: niche.utm,
+        ai_persona: niche.chatBadge,
+        ready_for_crm: true
+      }, null, 2);
+
+      chatPrompts.innerHTML = niche.prompts.map((p, idx) => `
+        <button type="button" class="quick-chip" data-chat-idx="${idx}">${p.q}</button>
+      `).join('');
+
+      chatPrompts.querySelectorAll('[data-chat-idx]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = niche.prompts[Number(btn.dataset.chatIdx)];
+          chatBox.insertAdjacentHTML('beforeend', `<div class="msg msg-user">${item.q}</div>`);
+          setTimeout(() => {
+            chatBox.insertAdjacentHTML('beforeend', `<div class="msg msg-ai">${item.a}</div>`);
+            chatBox.scrollTop = chatBox.scrollHeight;
+            crmPayload.textContent = JSON.stringify(item.payload, null, 2);
+          }, 220);
+          chatBox.scrollTop = chatBox.scrollHeight;
+        });
+      });
+    }
+
+    function switchNiche(key, silent = false) {
+      if (!NICHES[key]) return;
+      currentNiche = key;
+      const n = NICHES[key];
+
+      document.documentElement.setAttribute('data-niche', key);
+      document.querySelectorAll('#nicheTabs .niche-tab').forEach(tab => {
+        const active = tab.dataset.niche === key;
+        tab.classList.toggle('active', active);
+        tab.setAttribute('aria-selected', String(active));
+      });
+
+      heroCopy.classList.add('switching');
+      morphThreeScene(n.three);
+
+      setTimeout(() => {
+        utmDisplay.textContent = n.utm;
+        heroEyebrow.textContent = n.eyebrow;
+        heroTitle.innerHTML = n.titleHtml;
+        heroDesc.textContent = n.desc;
+        heroPrimaryCta.querySelector('span').textContent = n.cta;
+        hudModeLabel.textContent = n.hudMode;
+        hudSegment.textContent = n.segment;
+        hudLift.textContent = n.lift;
+        hudLatency.textContent = `MORPH: ${(0.28 + Math.random() * 0.14).toFixed(2)}s`;
+        compareTargetCr.textContent = n.compareCr;
+        compareFill.style.width = n.compareWidth;
+
+        heroKpis.innerHTML = n.kpis.map(k => `
+          <div class="kpi-card">
+            <div class="kpi-val">${k.val}</div>
+            <div class="kpi-lbl">${k.lbl}</div>
+          </div>
+        `).join('');
+
+        // Update ROI defaults to match selected niche economics
+        sTraffic.value = n.roi.traffic;
+        sCheck.value = n.roi.check;
+        sCr.value = n.roi.cr;
+        recalcRoi();
+
+        // Update interactive AI chat
+        renderChatForNiche(n);
+
+        heroCopy.classList.remove('switching');
+      }, silent ? 0 : 180);
+
+      if (!silent) {
+        showToast(`AI-мультилендинг перестроен под «${n.segment}»`);
+      }
+    }
+
+    document.querySelectorAll('#nicheTabs .niche-tab').forEach(tab => {
+      tab.addEventListener('click', () => switchNiche(tab.dataset.niche));
+    });
+
+    // Support real ?utm_niche= URL query parameter!
+    const urlParams = new URLSearchParams(window.location.search);
+    const initialParam = (urlParams.get('utm_niche') || '').toLowerCase();
+    switchNiche(NICHES[initialParam] ? initialParam : 'horeca', true);
+
+    /* ============================================================
+       4. LIVE "ENTER YOUR BUSINESS" OFFER PERSONALIZER
+    ============================================================ */
+    const customInput = document.getElementById('customBusinessInput');
+    const previewUrl = document.getElementById('previewUrl');
+    const previewHeadline = document.getElementById('previewHeadline');
+    const previewSub = document.getElementById('previewSub');
+    const previewCta = document.getElementById('previewCta');
+    const previewMagnet = document.getElementById('previewMagnet');
+    const previewIntegration = document.getElementById('previewIntegration');
+    const previewConv = document.getElementById('previewConv');
+
+    function slugifyRu(str) {
+      return str.toLowerCase().replace(/[^a-zа-я0-9]+/gi, '_').replace(/^_|_$/g, '').slice(0, 26) || 'custom_offer';
+    }
+
+    function generateCustomOffer(rawQuery) {
+      const q = (rawQuery || '').trim();
+      if (!q) {
+        showToast('Введите название вашей ниши или услуги');
+        return;
+      }
+      const low = q.toLowerCase();
+      let res;
+
+      if (/(барбер|салон|бьюти|маникюр|стриж|косметол)/.test(low)) {
+        res = {
+          h: `${q}: онлайн-запись за 20 секунд в Telegram и −15% на первый визит`,
+          sub: 'Гость выбирает мастера и удобный слот без звонков, а AI-бот напоминает о визите за 2 часа и возвращает клиента на повторную процедуру.',
+          cta: 'Выбрать мастера и время →',
+          magnet: 'Купон −15% + кэшбэк в Telegram-боте',
+          integ: 'YCLIENTS + Telegram Mini App + напоминания',
+          conv: '7.6% (вместо 2.9% на обычном сайте)'
+        };
+      } else if (/(авто|шиномонтаж|детейлинг|сто |ремонт авто|сервис)/.test(low)) {
+        res = {
+          h: `${q}: расчёт стоимости за 30 секунд и запись на подъёмник без очереди`,
+          sub: 'Интерактивный подбор услуг по марке авто, мгновенная смета от AI-мастера и передача заявки с геолокацией в Telegram администратора.',
+          cta: 'Рассчитать стоимость и записаться →',
+          magnet: 'Бесплатная диагностика ходовой при записи с сайта',
+          integ: 'Telegram-бот + Яндекс Карты + CRM-запись',
+          conv: '8.1% (вместо 3.1% на обычном сайте)'
+        };
+      } else if (/(юрист|юридич|адвокат|банкрот|право|суд)/.test(low)) {
+        res = {
+          h: `${q}: бесплатный AI-разбор вашей ситуации и план защиты за 5 минут`,
+          sub: 'Деликатный квиз определяет перспективы дела, AI готовит список нужных документов, а юрист получает уже структурированную карточку клиента.',
+          cta: 'Пройти экспресс-оценку дела →',
+          magnet: 'Чек-лист «5 шагов защиты» + 15 мин разбора',
+          integ: 'Битрикс24 / amoCRM + защищённый чат Telegram',
+          conv: '6.4% (вместо 2.2% на обычном сайте)'
+        };
+      } else if (/(стоматолог|клиник|мед|врач|зуб)/.test(low)) {
+        res = {
+          h: `${q}: точный план лечения и запись на консультацию в один клик`,
+          sub: 'AI мягко снимает страхи пациента, показывает подходящие кейсы «До/После» и записывает к профильному врачу в МИС без ожидания на линии.',
+          cta: 'Записаться на консультацию →',
+          magnet: '3D-снимок или первичный осмотр в подарок',
+          integ: 'МИС (МедЛок / Инфоклиника) + Telegram-бот',
+          conv: '6.9% (вместо 2.6% на обычном сайте)'
+        };
+      } else {
+        res = {
+          h: `${q}: умный сайт с AI-консультантом и приёмом заявок в Telegram 24/7`,
+          sub: `Первый экран автоматически подстраивается под запрос клиента по направлению «${q}», рассчитывает предварительный бюджет и фиксирует лид в вашей CRM.`,
+          cta: 'Получить расчёт за 2 минуты →',
+          magnet: 'Персональный расчёт + PDF-подборка кейсов в Telegram',
+          integ: 'Telegram Bot + Google Таблицы / CRM + UTM-аналитика',
+          conv: '6.5% (прирост ×1.5 к стандартной верстке)'
+        };
+      }
+
+      previewUrl.textContent = `https://your-business.ru/?utm_term=${slugifyRu(q)}`;
+      previewHeadline.textContent = res.h;
+      previewSub.textContent = res.sub;
+      previewCta.textContent = res.cta;
+      previewMagnet.textContent = res.magnet;
+      previewIntegration.textContent = res.integ;
+      previewConv.textContent = res.conv;
+      showToast(`Оффер адаптирован под «${q}»`);
+    }
+
+    document.getElementById('generateOfferBtn').addEventListener('click', () => {
+      generateCustomOffer(customInput.value);
+    });
+    customInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); generateCustomOffer(customInput.value); }
+    });
+    document.querySelectorAll('#quickPrompts .quick-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        customInput.value = chip.dataset.q;
+        generateCustomOffer(chip.dataset.q);
+      });
+    });
+
+    /* ============================================================
+       5. BRIEF FORM, SCROLL REVEAL & TOAST
+    ============================================================ */
+    document.getElementById('briefForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('bName').value.trim();
+      const contact = document.getElementById('bContact').value.trim();
+      if (!name || !contact) {
+        showToast('Укажите имя и контакт (Telegram или телефон)');
+        return;
+      }
+      e.target.reset();
+      showToast(`Спасибо, ${name}! Заявка на AI-мультилендинг принята`);
+    });
+
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach(en => {
+        if (en.isIntersecting) {
+          en.target.classList.add('visible');
+          obs.unobserve(en.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+    let toastTimer = null;
+    function showToast(text) {
+      const el = document.getElementById('toast');
+      document.getElementById('toastText').textContent = text;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+    }
+  </script>
+</body>
+</html>
