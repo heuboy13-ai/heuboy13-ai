@@ -22,7 +22,7 @@
 
 <img src="images/iceguard.png" alt="Обложка IceGuard" width="650">
 
-Проект бота и Mini App для настройки защиты сообществ и проверки прав модерации.
+Проект бота и Mini App для настройки защиты сообществ и проверки прав модерации. [Открыть интерактивный кейс](https://heuboy13-ai.github.io/heuboy13-ai/demos/iceguard/).
 
 ### Telegram-боты — демонстрационные сценарии
 
